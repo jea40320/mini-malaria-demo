@@ -1,0 +1,857 @@
+
+{% extends "base.html" %}
+
+{% block title %}Review Household Import | Demo Charity{% endblock %}
+
+{% block content %}
+
+<style>
+    .review-page {
+        max-width: 1600px;
+        margin: 0 auto;
+        padding: 24px 20px 45px;
+    }
+
+
+
+    .file-info {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px 28px;
+        padding: 13px 16px;
+        margin: 18px 0 22px;
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 9px;
+        font-size: 13px;
+    }
+
+    .summary-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 12px;
+        margin-bottom: 20px;
+    }
+
+    .summary-card {
+        padding: 13px 16px;
+        border-radius: 9px;
+        border: 1px solid;
+    }
+
+    .summary-card .count {
+        font-size: 25px;
+        font-weight: 750;
+    }
+
+    .summary-red {
+        background: #fbd0d0;
+        border-color: #d73027;
+        color: #9f1239;
+    }
+
+    .summary-orange {
+        background: #ffc58a;
+        border-color: #e8710a;
+        color: #6b3000;
+    }
+
+    .summary-yellow {
+        background: #fff3a3;
+        border-color: #e0c200;
+        color: #5c4d00;
+    }
+
+    .summary-green {
+        background: #b7e4bf;
+        border-color: #238443;
+        color: #166534;
+    }
+
+    .review-intro {
+        color: #475569;
+        font-size: 13px;
+        margin: 0 0 14px;
+    }
+
+    .table-wrapper {
+        overflow: auto;
+        max-height: 70vh;
+        border: 1px solid #cbd5e1;
+        border-radius: 9px;
+        background: white;
+    }
+
+    .review-table {
+        width: 100%;
+        min-width: 1800px;
+        border-collapse: separate;
+        border-spacing: 0;
+        font-size: 12px;
+    }
+
+    .review-table th {
+        position: sticky;
+        top: 0;
+        z-index: 2;
+        background: #e2e8f0;
+        color: #334155;
+        text-align: left;
+        padding: 10px 7px;
+        border-bottom: 1px solid #cbd5e1;
+        white-space: nowrap;
+    }
+
+    .review-table td {
+        padding: 5px 6px;
+        border-bottom: 1px solid rgba(100,116,139,.18);
+        vertical-align: middle;
+    }
+
+    .review-table input,
+    .review-table select {
+        box-sizing: border-box;
+        width: 100%;
+        min-width: 75px;
+        padding: 6px 7px;
+        border: 1px solid #cbd5e1;
+        border-radius: 4px;
+        background: rgba(255,255,255,.88);
+        color: #1e293b;
+        font: inherit;
+    }
+
+    .review-table input:focus,
+    .review-table select:focus {
+        outline: 2px solid #60a5fa;
+        border-color: #2563eb;
+        background: white;
+    }
+
+    .review-table .name-input {
+        min-width: 145px;
+    }
+
+    .review-table .district-select {
+        min-width: 125px;
+    }
+
+    .review-table .village-select {
+        min-width: 115px;
+    }
+
+    .review-table .small-input {
+        min-width: 65px;
+    }
+
+    .review-table .date-input {
+        min-width: 105px;
+    }
+
+    .row-red td {
+        background: #fbd0d0;
+    }
+
+    .row-orange td {
+        background: #ffc58a;
+    }
+
+    .row-orange td:first-child {
+        box-shadow: inset 6px 0 0 #e8710a;
+    }
+
+    .row-yellow td {
+        background: #fff3a3;
+    }
+
+    .row-green td {
+        background: #d3efd7;
+    }
+
+    .row-red td:first-child {
+        box-shadow: inset 6px 0 0 #c4221c;
+    }
+
+    .row-yellow td:first-child {
+        box-shadow: inset 6px 0 0 #e0c200;
+    }
+
+    .row-green td:first-child {
+        box-shadow: inset 6px 0 0 #238443;
+    }
+
+    .row-number {
+        text-align: center;
+        font-weight: 700;
+        color: #475569;
+    }
+
+    .status-cell {
+        line-height: 1.4;
+        vertical-align: top;
+    }
+
+    /* Row number and notes stay put while scrolling sideways */
+    .review-table .col-row,
+    .review-table .row-number {
+        position: sticky;
+        left: 0;
+        width: 52px;
+        min-width: 52px;
+        box-sizing: border-box;
+    }
+
+    .review-table .col-notes,
+    .review-table .status-cell {
+        position: sticky;
+        left: 52px;
+        width: 300px;
+        min-width: 300px;
+        max-width: 300px;
+        box-sizing: border-box;
+        border-right: 2px solid #94a3b8;
+    }
+
+    .review-table td.row-number,
+    .review-table td.status-cell {
+        z-index: 1;
+    }
+
+    .review-table th.col-row,
+    .review-table th.col-notes {
+        z-index: 3;
+    }
+
+    .review-table td.cell-problem input,
+    .review-table td.cell-problem select {
+        border: 2px solid #c4221c;
+        background: white;
+    }
+
+    .review-table td.cell-changed input,
+    .review-table td.cell-changed select {
+        border: 2px solid #b7791f;
+    }
+
+    .review-table td.cell-reformatted input {
+        border: 1px dashed #64748b;
+    }
+
+    .date-note {
+        padding: 9px 14px;
+        margin: 0 0 14px;
+        border: 1px solid #bfdbfe;
+        border-radius: 7px;
+        background: #eff6ff;
+        color: #1e3a8a;
+        font-size: 13px;
+    }
+
+    .status-issue {
+        color: #9f1239;
+        margin-bottom: 3px;
+    }
+
+    .status-adjustment {
+        color: #854d0e;
+        margin-bottom: 3px;
+    }
+
+    .status-ok {
+        color: #166534;
+    }
+
+    .status-cell ul {
+        padding-left: 15px;
+        margin: 3px 0;
+    }
+
+    .status-cell li {
+        margin: 2px 0;
+    }
+
+    .error-banner {
+        padding: 12px 15px;
+        margin-bottom: 18px;
+        border: 1px solid #fecdd3;
+        border-radius: 7px;
+        background: #fff1f2;
+        color: #9f1239;
+    }
+
+    .import-actions {
+        position: sticky;
+        bottom: 0;
+        z-index: 5;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 15px;
+        padding: 14px 18px;
+        margin: 20px -20px -45px;
+        background: rgba(255,255,255,.97);
+        border-top: 1px solid #e2e8f0;
+        box-shadow: 0 -4px 14px rgba(15,23,42,.06);
+    }
+
+    .import-actions p {
+        margin: 0;
+        color: #475569;
+        font-size: 13px;
+    }
+
+    .action-buttons {
+        display: flex;
+        gap: 9px;
+        flex-wrap: wrap;
+    }
+
+    .btn {
+        border: 0;
+        border-radius: 7px;
+        padding: 10px 15px;
+        font-size: 13px;
+        font-weight: 650;
+        text-decoration: none;
+        cursor: pointer;
+    }
+
+    .btn-secondary {
+        background: #e2e8f0;
+        color: #334155;
+    }
+
+    .btn-primary {
+        background: #166534;
+        color: white;
+    }
+
+    .btn-check { background: white; color: #14532d; box-shadow: inset 0 0 0 2px #166534; }
+    .btn-check.ready { background: #166534; color: white; box-shadow: 0 0 0 4px #a7dcb2; }
+
+    .btn-primary:disabled {
+        background: #94a3b8;
+        cursor: not-allowed;
+    }
+
+    @media (max-width: 700px) {
+        .review-table .col-row,
+        .review-table .row-number,
+        .review-table .col-notes,
+        .review-table .status-cell {
+            position: static;
+        }
+
+        .review-table th.col-row,
+        .review-table th.col-notes {
+            position: sticky;
+            top: 0;
+        }
+
+        .summary-grid {
+            grid-template-columns: 1fr 1fr;
+        }
+
+        .import-actions {
+            flex-direction: column;
+            align-items: stretch;
+        }
+
+        .action-buttons {
+            flex-direction: column;
+        }
+    }
+    .village-hint {
+        margin-top: 4px;
+        font-size: 11px;
+        color: #6b5a1e;
+    }
+
+    .village-hint .suggestion {
+        display: block;
+        margin-top: 3px;
+        padding: 3px 8px;
+        border: 1px solid #b7791f;
+        border-radius: 5px;
+        background: white;
+        color: #6b4a0e;
+        cursor: pointer;
+        font-size: 11px;
+    }
+
+    .village-hint .suggestion.chosen {
+        background: #b7791f;
+        color: white;
+    }
+
+    /* Keep the top short so the table and its sideways slider are on screen */
+    .main-content { margin-bottom: 12px; }
+    .review-page { padding: 0; }
+    .summary-grid { gap: 8px; margin-bottom: 8px; }
+    .summary-card { display: flex; align-items: center; gap: 9px; padding: 6px 12px; font-size: 13px; line-height: 1.3; }
+    .summary-card .count { font-size: 20px; }
+    .review-intro { margin: 0 0 8px; font-size: 12px; line-height: 1.45; }
+    .date-note { padding: 5px 12px; margin-bottom: 8px; font-size: 12px; }
+    .error-banner { margin-bottom: 8px; }
+    .import-actions { margin: 8px 0 0; padding: 8px 12px; }
+    .import-actions .action-buttons { margin: 0; }
+</style>
+
+<div class="review-page">
+
+    <div class="review-heading">
+        <h1>Review household records</h1>
+        <p>{{ filename }} · {{ review.record_count }} records · CSVIMPORT_HH</p>
+    </div>
+
+    {% if error %}
+        <div class="error-banner">{{ error }}</div>
+    {% endif %}
+
+    <div class="summary-grid">
+        <div class="summary-card summary-red">
+            <div class="count">{{ review.red_count }}</div>
+            <strong>Correction required</strong>
+        </div>
+
+        <div class="summary-card summary-orange">
+            <div class="count">{{ review.village_count }}</div>
+            <strong>Village to check</strong>
+        </div>
+
+        <div class="summary-card summary-yellow">
+            <div class="count">{{ review.yellow_count }}</div>
+            <strong>Automatically adjusted – check changes</strong>
+        </div>
+
+        <div class="summary-card summary-green">
+            <div class="count">{{ review.green_count }}</div>
+            <strong>Ready to import</strong>
+        </div>
+    </div>
+
+    <p class="review-intro">
+        Edit the cells directly. Red rows must be fixed before importing. Orange rows can be imported with
+        an unknown village and matched later. Yellow rows were adjusted automatically.
+        The "What to check" column explains each one, and the affected boxes are outlined.
+        Click Check corrections to validate your changes.
+    </p>
+
+    {% if review.date_count %}
+        <p class="date-note">
+            {{ review.date_count }} {{ 'date was' if review.date_count == 1 else 'dates were' }}
+            converted to YYYY-MM-DD (read as day/month/year).
+        </p>
+    {% endif %}
+
+    <form method="POST"
+          action="{{ url_for('import_execute') }}"
+          id="review-form">
+
+        <input type="hidden" name="upload_id" value="{{ upload_id }}">
+        <input type="hidden" name="filename" value="{{ filename }}">
+
+        {% for field, incoming in selected_mappings.items() %}
+            <input type="hidden"
+                   name="mapping_{{ field }}"
+                   value="{{ incoming }}">
+        {% endfor %}
+
+        <div class="table-wrapper">
+            <table class="review-table">
+
+                <thead>
+                    <tr>
+                        <th class="col-row">Row</th>
+                        <th class="col-notes">What to check</th>
+                        <th>Household ref</th>
+                        <th>Household head</th>
+                        <th>District</th>
+                        <th>Village</th>
+                        <th>Members</th>
+                        <th>Sleeping spaces</th>
+                        <th>Existing nets</th>
+                        <th>Visit date</th>
+                        <th>Fieldworker</th>
+                        <th>Latitude</th>
+                        <th>Longitude</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for row in review.rows %}
+
+                        <tr class="
+                            {% if row.status == 'RED' %}row-red
+                            {% elif row.status == 'VILLAGE' %}row-orange
+                            {% elif row.status == 'YELLOW' %}row-yellow
+                            {% else %}row-green{% endif %}
+                        ">
+
+                            <td class="row-number">{{ row.row_number }}</td>
+
+                            <td class="status-cell">
+                                {% if row.problems %}
+                                    <div class="status-issue">
+                                        <strong>&#10006; To fix</strong>
+                                        <ul>
+                                            {% for note in row.problems %}<li>{{ note }}</li>{% endfor %}
+                                        </ul>
+                                    </div>
+                                {% endif %}
+                                {% if row.fixes %}
+                                    <div class="status-adjustment">
+                                        <strong>&#9998; Adjusted</strong>
+                                        <ul>
+                                            {% for note in row.fixes %}<li>{{ note }}</li>{% endfor %}
+                                        </ul>
+                                    </div>
+                                {% endif %}
+                                {% if not row.problems and not row.fixes %}
+                                    <span class="status-ok">&#10004; Ready</span>
+                                {% endif %}
+                            </td>
+
+                            <td class="{% if 'household_ref' in row.problem_fields %}cell-problem{% elif 'household_ref' in row.changed_fields %}cell-changed{% endif %}">
+                                <input type="text"
+                                       name="row_{{ row.row_number }}_household_ref"
+                                       value="{{ row['values'].household_ref or '' }}">
+                            </td>
+
+                            <td class="{% if 'household_head_name' in row.problem_fields %}cell-problem{% elif 'household_head_name' in row.changed_fields %}cell-changed{% endif %}">
+                                <input type="text"
+                                       class="name-input"
+                                       name="row_{{ row.row_number }}_household_head_name"
+                                       value="{{ row['values'].household_head_name or '' }}">
+                            </td>
+
+                            <td class="{% if 'district_name' in row.problem_fields %}cell-problem{% elif 'district_name' in row.changed_fields %}cell-changed{% endif %}">
+                                <select
+                                    name="row_{{ row.row_number }}_district_name"
+                                    class="district-select"
+                                    data-row="{{ row.row_number }}">
+
+                                    <option value="">Choose district</option>
+
+                                    {% set district_found = namespace(value=false) %}
+
+                                    {% for district in review.districts %}
+                                        {% if row['values'].district_name|lower == district.district_name|lower %}
+                                            {% set district_found.value = true %}
+                                        {% endif %}
+                                    {% endfor %}
+
+                                    {% if row['values'].district_name and not district_found.value %}
+                                        <option value="{{ row['values'].district_name }}" selected>
+                                            Unmatched: {{ row['values'].district_name }}
+                                        </option>
+                                    {% endif %}
+
+                                    {% for district in review.districts %}
+                                        <option
+                                            value="{{ district.district_name }}"
+                                            data-id="{{ district.district_id }}"
+                                            {% if row['values'].district_name|lower == district.district_name|lower %}selected{% endif %}>
+                                            {{ district.district_name }}
+                                        </option>
+                                    {% endfor %}
+                                </select>
+                            </td>
+
+                            <td class="{% if 'village_name' in row.problem_fields %}cell-problem{% elif 'village_name' in row.changed_fields %}cell-changed{% endif %}">
+                                <select
+                                    name="row_{{ row.row_number }}_village_name"
+                                    class="village-select"
+                                    data-row="{{ row.row_number }}"
+                                    data-selected="{{ row['values'].village_name or '' }}"
+                                    data-suggestions='{{ row.suggestions | tojson }}'>
+
+                                    <option value="">
+                                        Choose village
+                                    </option>
+                                </select>
+                                {% if row.show_hint %}
+                                    <div class="village-hint">
+                                        File says: {{ row.original_values.village_name }}
+                                        {% for name in row.suggestions %}
+                                            <button type="button"
+                                                    class="suggestion"
+                                                    data-row="{{ row.row_number }}"
+                                                    data-village="{{ name }}">
+                                                Use {{ name }}?
+                                            </button>
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                            </td>
+
+                            {% for field in [
+                                'household_members',
+                                'sleeping_spaces',
+                                'existing_nets'
+                            ] %}
+                                <td class="{% if field in row.problem_fields %}cell-problem{% elif field in row.changed_fields %}cell-changed{% endif %}">
+                                    <input type="text"
+                                           class="small-input"
+                                           name="row_{{ row.row_number }}_{{ field }}"
+                                           value="{{ row['values'][field] or '' }}">
+                                </td>
+                            {% endfor %}
+
+                            <td class="{% if 'visit_date' in row.problem_fields %}cell-problem{% elif 'visit_date' in row.changed_fields %}cell-changed{% elif 'visit_date' in row.reformatted_fields %}cell-reformatted{% endif %}">
+                                <input type="text"
+                                       class="date-input"
+                                       name="row_{{ row.row_number }}_visit_date"
+                                       value="{{ row['values'].visit_date or '' }}">
+                            </td>
+
+                            <td class="{% if 'fieldworker_code' in row.problem_fields %}cell-problem{% elif 'fieldworker_code' in row.changed_fields %}cell-changed{% endif %}">
+                                <input type="text"
+                                       name="row_{{ row.row_number }}_fieldworker_code"
+                                       value="{{ row['values'].fieldworker_code or '' }}">
+                            </td>
+
+                            <td class="{% if 'latitude' in row.problem_fields %}cell-problem{% elif 'latitude' in row.changed_fields %}cell-changed{% endif %}">
+                                <input type="text"
+                                       class="small-input"
+                                       name="row_{{ row.row_number }}_latitude"
+                                       value="{{ row['values'].latitude or '' }}">
+                            </td>
+
+                            <td class="{% if 'longitude' in row.problem_fields %}cell-problem{% elif 'longitude' in row.changed_fields %}cell-changed{% endif %}">
+                                <input type="text"
+                                       class="small-input"
+                                       name="row_{{ row.row_number }}_longitude"
+                                       value="{{ row['values'].longitude or '' }}">
+                            </td>
+
+                        </tr>
+
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <div class="import-actions">
+
+            <p id="action-note">
+                {% if review.can_import %}
+                    All records have passed validation. The batch is ready to import.
+                {% else %}
+                    Resolve all {{ review.red_count }} red record(s) before importing.
+                {% endif %}
+            </p>
+
+            <div class="action-buttons">
+
+                <a href="{{ url_for('import_data') }}"
+                   class="btn btn-secondary">
+                    Cancel import
+                </a>
+
+                <button type="submit"
+                        class="btn btn-check"
+                        id="check-button"
+                        formaction="{{ url_for('import_recheck') }}"
+                        formnovalidate>
+                    Check corrections
+                </button>
+
+                <button type="submit"
+                        class="btn btn-primary"
+                        id="import-button"
+                        {% if not review.can_import %}disabled{% endif %}>
+                    Import All Records
+                </button>
+
+            </div>
+        </div>
+
+    </form>
+</div>
+
+<script>
+    // Size the table to the window, so its sideways slider can be seen.
+    function fitTable() {
+        const box = document.querySelector(".table-wrapper");
+        const bar = document.querySelector(".import-actions").offsetHeight;
+        const top = box.getBoundingClientRect().top + window.scrollY;
+        let height = window.innerHeight - top - bar - 12;
+        if (height < 240) {
+            height = Math.max(240, window.innerHeight - bar - 20);
+        }
+        box.style.maxHeight = height + "px";
+    }
+    fitTable();
+    window.addEventListener("resize", fitTable);
+    window.addEventListener("load", fitTable);
+
+    const allVillages = {{ review.villages | tojson }};
+
+    function populateVillages(rowNumber, selectedVillage) {
+
+        const districtSelect = document.querySelector(
+            `.district-select[data-row="${rowNumber}"]`
+        );
+
+        const villageSelect = document.querySelector(
+            `.village-select[data-row="${rowNumber}"]`
+        );
+
+        if (!districtSelect || !villageSelect) return;
+
+        const districtOption =
+            districtSelect.options[districtSelect.selectedIndex];
+
+        const districtId = districtOption
+            ? districtOption.dataset.id
+            : null;
+
+        villageSelect.innerHTML = "";
+
+        const placeholder = document.createElement("option");
+        placeholder.value = "";
+        placeholder.textContent = districtId
+            ? "Choose village"
+            : "Choose a district first";
+
+        villageSelect.appendChild(placeholder);
+
+        if (!districtId) return;
+
+        const districtVillages = allVillages.filter(
+            village => String(village.district_id) === String(districtId)
+        );
+
+        const suggestions = JSON.parse(
+            villageSelect.dataset.suggestions || "[]"
+        ).filter(name => districtVillages.some(v => v.village_name === name));
+
+        if (suggestions.length) {
+            const group = document.createElement("optgroup");
+            group.label = "Close matches";
+            suggestions.forEach(name => group.appendChild(new Option(name, name)));
+            villageSelect.appendChild(group);
+        }
+
+        districtVillages.forEach(village => {
+            const option = document.createElement("option");
+            option.value = village.village_name;
+            option.textContent = village.village_name;
+            villageSelect.appendChild(option);
+        });
+
+        if (
+            selectedVillage &&
+            !districtVillages.some(v => v.village_name === selectedVillage)
+        ) {
+            const option = document.createElement("option");
+            option.value = selectedVillage;
+            option.textContent = selectedVillage;
+            villageSelect.appendChild(option);
+        }
+
+        // Every district offers "Unknown village"
+        if (![...villageSelect.options].some(o => o.value === "Unknown village")) {
+            villageSelect.appendChild(
+                new Option("Unknown village", "Unknown village")
+            );
+        }
+
+        villageSelect.value = selectedVillage || "";
+    }
+
+    document.querySelectorAll(".district-select").forEach(select => {
+
+        const rowNumber = select.dataset.row;
+
+        const villageSelect = document.querySelector(
+            `.village-select[data-row="${rowNumber}"]`
+        );
+
+        populateVillages(
+            rowNumber,
+            villageSelect.dataset.selected
+        );
+
+        select.addEventListener("change", function() {
+            populateVillages(rowNumber, "");
+        });
+    });
+
+    document.querySelectorAll(".suggestion").forEach(button => {
+        button.addEventListener("click", () => {
+            const select = document.querySelector(
+                `.village-select[data-row="${button.dataset.row}"]`
+            );
+            select.value = button.dataset.village;
+            button.parentElement.querySelectorAll(".suggestion").forEach(
+                b => b.classList.toggle("chosen", b === button)
+            );
+        });
+    });
+
+    // Light up "Check corrections" once the red rows have been edited
+    (function () {
+        const form = document.getElementById("review-form");
+        const check = document.getElementById("check-button");
+        const note = document.getElementById("action-note");
+        const originalNote = note.textContent;
+        const fields = () => [...form.querySelectorAll("tbody input, tbody select")];
+        const start = new Map(fields().map(f => [f, f.value]));
+        const changed = f => f.value !== start.get(f);
+
+        function update() {
+            const redRows = [...form.querySelectorAll("tr.row-red")];
+            const left = redRows.filter(row => {
+                let boxes = [...row.querySelectorAll(
+                    "td.cell-problem input, td.cell-problem select")];
+                if (!boxes.length) boxes = [...row.querySelectorAll("input, select")];
+                return !boxes.some(changed);
+            }).length;
+            const edited = fields().some(changed) ||
+                form.querySelector(".suggestion.chosen") !== null;
+            const ready = edited && left === 0;
+
+            check.classList.toggle("ready", ready);
+
+            if (ready) {
+                note.textContent = "Now press Check corrections.";
+            } else if (edited && redRows.length) {
+                note.textContent = left + " red record(s) still to correct.";
+            } else {
+                note.textContent = originalNote;
+            }
+        }
+
+        form.addEventListener("input", update);
+        form.addEventListener("change", update);
+        form.addEventListener("click", event => {
+            if (event.target.classList.contains("suggestion")) update();
+        });
+    })();
+
+    document.getElementById("review-form").addEventListener(
+        "submit",
+        function(event) {
+
+            const button = event.submitter;
+
+            if (button && button.id === "import-button") {
+                button.disabled = true;
+                button.textContent = "Importing...";
+            }
+
+            if (
+                button &&
+                button.getAttribute("formaction") &&
+                button.getAttribute("formaction").includes("review")
+            ) {
+                button.disabled = true;
+                button.textContent = "Checking...";
+            }
+        }
+    );
+</script>
+
+{% endblock %}

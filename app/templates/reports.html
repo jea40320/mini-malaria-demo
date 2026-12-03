@@ -1,0 +1,862 @@
+
+{% extends "base.html" %}
+
+{% block title %}Registration & Distribution | Demo Charity Data Hub{% endblock %}
+
+{% block content %}
+
+<style>
+    .report-page {
+        max-width: 1400px;
+        margin: 0 auto;
+    }
+
+    .report-heading {
+        margin-bottom: 25px;
+    }
+
+    .report-heading h1 {
+        margin: 0 0 8px;
+        color: #174f55;
+        font-size: 27px;
+    }
+
+    .report-heading p {
+        margin: 0;
+        color: #687983;
+        line-height: 1.6;
+    }
+
+
+
+    /* Overall summary figures */
+
+    .report-kpis {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+        gap: 18px;
+        margin-bottom: 30px;
+    }
+
+    .report-kpi {
+        background: white;
+        border: 1px solid #dce5e7;
+        border-radius: 10px;
+        padding: 20px 22px;
+        box-shadow: 0 2px 5px rgba(0, 0, 0, 0.03);
+    }
+
+    .report-kpi-label {
+        color: #687983;
+        font-size: 13px;
+        margin-bottom: 9px;
+    }
+
+    .report-kpi-value {
+        color: #174f55;
+        font-size: 29px;
+        font-weight: 700;
+    }
+
+    .report-kpi-value.distributed {
+        color: #368b79;
+    }
+
+    .report-kpi-value.awaiting {
+        color: #bd8540;
+    }
+
+    /* Main report panel */
+
+    .report-panel {
+        background: white;
+        border: 1px solid #dce5e7;
+        border-radius: 10px;
+        padding: 24px;
+        box-shadow: 0 2px 5px rgba(0, 0, 0, 0.03);
+    }
+
+    .report-panel h2 {
+        margin: 0 0 7px;
+        color: #174f55;
+        font-size: 20px;
+    }
+
+    .report-panel-intro {
+        margin: 0 0 25px;
+        color: #687983;
+        font-size: 13px;
+        line-height: 1.5;
+    }
+
+    /* Three-column district layout */
+
+    .chart-header,
+    .district-row {
+        display: grid;
+        grid-template-columns:
+            minmax(135px, 0.8fr)
+            minmax(190px, 1.1fr)
+            minmax(280px, 2fr);
+        gap: 20px;
+        align-items: center;
+    }
+
+    .chart-header {
+        padding: 0 0 10px;
+        border-bottom: 1px solid #e5ebed;
+        color: #52636d;
+        font-size: 12px;
+        font-weight: 700;
+    }
+
+    .district-row {
+        padding: 6px 0;
+        border-bottom: 1px solid #edf1f2;
+    }
+
+    .district-row:last-child {
+        border-bottom: none;
+    }
+
+    .district-name {
+        color: #263746;
+        font-size: 14px;
+        font-weight: 600;
+    }
+
+    .district-count {
+        margin-top: 4px;
+        color: #7b898f;
+        font-size: 11px;
+    }
+
+    /* Registration and distribution bars */
+
+    .progress-track {
+        height: 10px;
+        width: 100%;
+        overflow: hidden;
+        border-radius: 10px;
+        background: #e7ecee;
+    }
+
+    .progress-fill {
+        height: 100%;
+        border-radius: 10px;
+        background: var(--district-colour);
+    }
+
+    .progress-numbers {
+        display: flex;
+        justify-content: space-between;
+        gap: 8px;
+        margin-top: 4px;
+        color: #687983;
+        font-size: 11px;
+        white-space: nowrap;
+    }
+
+    .progress-numbers strong {
+        color: #263746;
+        font-weight: 600;
+    }
+
+    /* Shared waiting-time scale in the column heading */
+
+    .waiting-header {
+        min-width: 0;
+    }
+
+    .waiting-scale {
+        position: relative;
+        height: 24px;
+        margin: 5px 4px 0;
+        border-bottom: 1px solid #dce3e6;
+        color: #89959a;
+        font-size: 10px;
+        font-weight: 400;
+    }
+
+    .waiting-scale-tick {
+        position: absolute;
+        bottom: 4px;
+        transform: translateX(-50%);
+        white-space: nowrap;
+    }
+
+    .waiting-scale-tick::after {
+        content: "";
+        position: absolute;
+        left: 50%;
+        top: 14px;
+        height: 5px;
+        border-left: 1px solid #cbd5d9;
+    }
+
+    .waiting-scale-tick:first-child {
+        transform: none;
+    }
+
+    .waiting-scale-tick:last-child {
+        transform: translateX(-100%);
+    }
+
+    /* Waiting-time dot and whisker */
+
+    .waiting-chart {
+        min-width: 0;
+    }
+
+    .waiting-track {
+        position: relative;
+        height: 26px;
+        margin: 0 4px;
+    }
+
+    .waiting-axis {
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 12px;
+        height: 2px;
+        background: #e6ebed;
+    }
+
+    .waiting-range {
+        position: absolute;
+        top: 8px;
+        height: 10px;
+        border-radius: 5px;
+        background: color-mix(
+            in srgb,
+            var(--district-colour) 22%,
+            white
+        );
+        border: 2px solid var(--district-colour);
+    }
+
+    .waiting-marker {
+        position: absolute;
+        top: 5px;
+        transform: translateX(-50%);
+        z-index: 2;
+    }
+
+    .waiting-extent {
+        position: absolute;
+        top: 7px;
+        height: 12px;
+        border-left: 2px solid var(--district-colour);
+        border-right: 2px solid var(--district-colour);
+        background: linear-gradient(
+            var(--district-colour), var(--district-colour)
+        ) center / 100% 2px no-repeat;
+    }
+
+    .still-waiting {
+        color: #b3261e;
+    }
+
+    .legend-extent {
+        width: 24px;
+        height: 10px;
+        border-left: 2px solid #368b79;
+        border-right: 2px solid #368b79;
+        background: linear-gradient(#368b79, #368b79) center / 100% 2px no-repeat;
+    }
+
+    .waiting-scale-mobile {
+        display: none;
+    }
+
+    /* Mean: hollow circle */
+
+    .waiting-mean {
+        width: 14px;
+        height: 14px;
+        border-radius: 50%;
+        background: white;
+        border: 3px solid var(--district-colour);
+    }
+
+    /* Median: dark diamond */
+
+    .waiting-median {
+        width: 12px;
+        height: 12px;
+        top: 6px;
+        background: #263746;
+        transform: translateX(-50%) rotate(45deg);
+        border: 1px solid white;
+    }
+
+    /* One-line figures beneath each chart */
+
+    .waiting-summary {
+        margin-top: 3px;
+        color: #687983;
+        font-size: 11px;
+        white-space: normal;
+    }
+
+    .waiting-summary strong {
+        color: #263746;
+        font-weight: 600;
+    }
+
+    .no-waiting {
+        color: #89959a;
+        font-size: 12px;
+        font-style: italic;
+    }
+
+    /* District colours shared by both charts.
+       The chart header is the first child, so district rows start at 2. */
+
+    .district-row:nth-child(6n + 2) {
+        --district-colour: #368b79;
+    }
+
+    .district-row:nth-child(6n + 3) {
+        --district-colour: #477eaa;
+    }
+
+    .district-row:nth-child(6n + 4) {
+        --district-colour: #bd8540;
+    }
+
+    .district-row:nth-child(6n + 5) {
+        --district-colour: #8770a9;
+    }
+
+    .district-row:nth-child(6n + 6) {
+        --district-colour: #c16d66;
+    }
+
+    .district-row:nth-child(6n + 7) {
+        --district-colour: #66949a;
+    }
+
+    /* Legend */
+
+    .chart-legend {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 20px;
+        margin-top: 20px;
+        padding-top: 15px;
+        border-top: 1px solid #e5ebed;
+        color: #687983;
+        font-size: 11px;
+    }
+
+    .legend-item {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+    }
+
+    .legend-grey {
+        width: 19px;
+        height: 9px;
+        border-radius: 3px;
+        background: #e7ecee;
+    }
+
+    .legend-colour {
+        width: 19px;
+        height: 9px;
+        border-radius: 3px;
+        background: #368b79;
+    }
+
+    .legend-range {
+        width: 24px;
+        height: 10px;
+        border-radius: 5px;
+        background: #dcece8;
+        border: 2px solid #368b79;
+    }
+
+    .legend-circle {
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        background: white;
+        border: 3px solid #368b79;
+    }
+
+    .legend-diamond {
+        width: 10px;
+        height: 10px;
+        background: #263746;
+        transform: rotate(45deg);
+    }
+
+    .report-disclaimer {
+        margin-top: 20px;
+        color: #89959a;
+        font-size: 11px;
+        line-height: 1.5;
+        text-align: center;
+    }
+
+    /* Responsive layout */
+
+    @media (max-width: 800px) {
+        .chart-header {
+            display: none;
+        }
+
+        .district-row {
+            grid-template-columns: 1fr;
+            gap: 8px;
+            padding: 9px 0;
+        }
+
+        .waiting-scale-mobile {
+            display: block;
+            position: sticky;
+            top: 0;
+            z-index: 5;
+            background: white;
+            padding: 6px 0;
+            color: #52636d;
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        .waiting-summary {
+            white-space: normal;
+        }
+
+        .report-panel {
+            padding: 17px;
+        }
+    }
+
+    @media (max-width: 550px) {
+        .report-kpis {
+            gap: 9px;
+        }
+
+        .report-kpi {
+            padding: 14px 12px;
+        }
+
+        .report-kpi-value {
+            font-size: 23px;
+        }
+
+        .report-kpi-label {
+            font-size: 11px;
+        }
+
+        .district-row {
+            grid-template-columns: 1fr;
+            gap: 9px;
+        }
+
+        .district-name {
+            grid-column: auto;
+        }
+
+        .waiting-summary {
+            white-space: normal;
+        }
+    }
+</style>
+
+
+<style>
+    /* Same compact heading and cards on all the report pages */
+    .report-kpis { gap: 15px; margin-bottom: 15px; }
+    .report-kpi { padding: 12px 16px; border-radius: 12px; border-color: #e4eaf0; }
+    .report-kpi-label { color: #718096; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .045em; margin-bottom: 3px; }
+    .report-kpi-value { font-size: 29px; line-height: 1.2; }
+    .report-panel { padding: 16px 20px; }
+    .report-panel h2 { font-size: 15px; color: #263445; margin-bottom: 4px; }
+    .report-panel-intro { margin-bottom: 12px; font-size: 12px; }
+    @media (max-width: 550px) {
+        .report-kpi { padding: 10px 12px; }
+        .report-kpi-value { font-size: 24px; }
+        .report-kpi-label { font-size: 11px; }
+    }
+</style>
+
+<div class="report-page">
+
+    <div class="page-top">
+        <div>
+            <h1>Registration &amp; Distribution</h1>
+            <p>Household registration progress and net delivery times, by district.</p>
+        </div>
+    </div>
+
+
+    <!-- OVERALL SUMMARY -->
+
+    <section class="report-kpis">
+
+        <div class="report-kpi">
+            <div class="report-kpi-label">
+                Households registered
+            </div>
+
+            <div class="report-kpi-value">
+                {{ total_registered }}
+            </div>
+        </div>
+
+        <div class="report-kpi">
+            <div class="report-kpi-label">
+                Households receiving nets
+            </div>
+
+            <div class="report-kpi-value distributed">
+                {{ total_distributed }}
+            </div>
+        </div>
+
+        <div class="report-kpi">
+            <div class="report-kpi-label">
+                Already covered
+            </div>
+            <div class="report-kpi-value">
+                {{ total_covered }}
+            </div>
+        </div>
+
+        <div class="report-kpi">
+            <div class="report-kpi-label">
+                Awaiting distribution
+            </div>
+
+            <div class="report-kpi-value awaiting">
+                {{ total_awaiting }}
+            </div>
+        </div>
+
+    </section>
+
+
+    <!-- DISTRICT REPORT -->
+
+    <section class="report-panel">
+
+        <h2>District progress &amp; delivery times</h2>
+
+        <p class="report-panel-intro">
+            Household distribution progress is shown alongside
+            the time between registration and first net delivery.
+            The thin line runs from the shortest wait to the longest, and
+            the band covers the middle 80% (10th–90th percentile). These
+            statistics are for completed deliveries; households still
+            waiting are counted alongside. Districts where a household
+            has been waiting longest are at the top.
+        </p>
+
+
+        <!-- Find a common scale and round it up to the next 10 days -->
+
+        {% set scale = namespace(max_days=10) %}
+
+        {% for district in districts %}
+            {% if district.max_days is not none
+                  and district.max_days > scale.max_days %}
+
+                {% set scale.max_days = district.max_days %}
+
+            {% endif %}
+        {% endfor %}
+
+        {% set scale.max_days =
+            ((scale.max_days / 30)|round(0, 'ceil')|int) * 30
+        %}
+
+
+        <div class="chart-header">
+
+            <div>District</div>
+
+            <div>Distribution progress</div>
+
+            <div class="waiting-header">
+                Waiting time to first delivery
+
+                <div class="waiting-scale">
+                    {% for day in range(0, scale.max_days + 1, 30) %}
+                        <span
+                            class="waiting-scale-tick"
+                            style="left: {{ day / scale.max_days * 100 }}%;">
+                            {{ day }}
+                        </span>
+                    {% endfor %}
+                </div>
+            </div>
+
+        </div>
+
+
+        <div class="waiting-scale-mobile">
+            Days waited for first delivery
+            <div class="waiting-scale">
+                {% for day in range(0, scale.max_days + 1, 30) %}
+                    <span class="waiting-scale-tick"
+                          style="left: {{ day / scale.max_days * 100 }}%;">{{ day }}</span>
+                {% endfor %}
+            </div>
+        </div>
+
+        {% for district in districts %}
+
+            <div class="district-row">
+
+                <!-- DISTRICT NAME -->
+
+                <div>
+                    <div class="district-name">
+                        {{ district.district_name }}
+                    </div>
+
+                    <div class="district-count">
+                        {{ district.registered }} registered
+                        {% if district.covered %}
+                            · {{ district.covered }} already covered
+                        {% endif %}
+                    </div>
+                </div>
+
+
+                <!-- DISTRIBUTION PROGRESS -->
+
+                <div>
+
+                    <div class="progress-track">
+
+                        <div class="progress-fill"
+                             style="width: {{ (district.distributed / (district.registered - district.covered) * 100) if district.registered > district.covered else 0 }}%;">
+                        </div>
+
+                    </div>
+
+                    <div class="progress-numbers">
+
+                        <strong>
+                            {{ district.distributed }} / {{ district.registered - district.covered }}
+                        </strong>
+
+                        <span>
+                            {{ ((district.distributed / (district.registered - district.covered) * 100)|round|int) if district.registered > district.covered else 0 }}%
+                        </span>
+
+                    </div>
+
+                </div>
+
+
+                <!-- WAITING-TIME DOT AND WHISKER -->
+
+                <div class="waiting-chart">
+
+                    {% if district.waiting_households > 0
+                          and district.p10_days is not none
+                          and district.p90_days is not none %}
+
+                        <div class="waiting-track">
+
+                            <div class="waiting-axis"></div>
+
+                            {% set p10 = district.p10_days / scale.max_days * 100 %}
+                            {% set p90 = district.p90_days / scale.max_days * 100 %}
+                            {% set mean = district.mean_days / scale.max_days * 100 %}
+                            {% set median = district.median_days / scale.max_days * 100 %}
+
+
+                            <!-- Shortest to longest wait -->
+
+                            <div class="waiting-extent"
+                                 style="left: {{ district.min_days / scale.max_days * 100 }}%; width: {{ (district.max_days - district.min_days) / scale.max_days * 100 }}%;"
+                                 title="Shortest {{ district.min_days }} days, longest {{ district.max_days }} days">
+                            </div>
+
+
+                            <!-- 10th to 90th percentile range -->
+
+                            <div class="waiting-range"
+                                 style="left: {{ p10 }}%; width: {{ p90 - p10 }}%;">
+                            </div>
+
+
+                            <!-- Mean: hollow circle -->
+
+                            <div class="waiting-marker waiting-mean"
+                                 style="left: {{ mean }}%;"
+                                 title="Mean: {{ district.mean_days|round(1) }} days">
+                            </div>
+
+
+                            <!-- Median: dark diamond -->
+
+                            <div class="waiting-marker waiting-median"
+                                 style="left: {{ median }}%;"
+                                 title="Median: {{ district.median_days|round(1) }} days">
+                            </div>
+
+                        </div>
+
+
+                        <div class="waiting-summary">
+
+                            <strong>{{ district.waiting_households }}</strong>
+                            deliveries ·
+                            Median {{ district.median_days|round|int }} ·
+                            Mean {{ district.mean_days|round|int }} ·
+                            <strong>Longest {{ district.max_days }} days</strong>
+                            {% if district.awaiting %}
+                                <span class="still-waiting">
+                                    · {{ district.awaiting }} still waiting (longest {{ district.longest_waiting }} days)
+                                </span>
+                            {% endif %}
+
+                        </div>
+
+                    {% else %}
+
+                        <div class="no-waiting">
+                            No completed deliveries to calculate waiting time
+                            {% if district.awaiting %}
+                                · {{ district.awaiting }} still waiting (longest {{ district.longest_waiting }} days)
+                            {% endif %}
+                        </div>
+
+                    {% endif %}
+
+                </div>
+
+            </div>
+
+        {% else %}
+
+            <p>
+                No household registration data is currently available.
+            </p>
+
+        {% endfor %}
+
+
+        <!-- CHART LEGEND -->
+
+        <div class="chart-legend">
+
+            <div class="legend-item">
+                <span class="legend-grey"></span>
+                Households needing nets
+            </div>
+
+            <div class="legend-item">
+                <span class="legend-colour"></span>
+                Households receiving nets
+            </div>
+
+            <div class="legend-item">
+                <span class="legend-extent"></span>
+                Shortest to longest
+            </div>
+
+            <div class="legend-item">
+                <span class="legend-range"></span>
+                10th–90th percentile
+            </div>
+
+            <div class="legend-item">
+                <span class="legend-circle"></span>
+                Mean
+            </div>
+
+            <div class="legend-item">
+                <span class="legend-diamond"></span>
+                Median
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <section class="report-panel" style="margin-top: 20px;">
+
+        <h2>Households still waiting</h2>
+
+        <p class="report-panel-intro">
+            Time since registration for households that need nets and
+            have had no distribution. Longest waits at the top.
+        </p>
+
+        {% if waiting_list %}
+            <div style="position: relative; height: {{ waiting_list|length * 26 + 80 }}px;">
+                <canvas id="waitingListChart"></canvas>
+            </div>
+        {% else %}
+            <p>No households are waiting for nets.</p>
+        {% endif %}
+
+    </section>
+
+    <div class="report-disclaimer">
+        All household records, names and locations are fictional
+        and provided for demonstration purposes only.
+    </div>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+<script>
+Chart.defaults.font.family =
+    getComputedStyle(document.documentElement).getPropertyValue("--app-font");
+</script>
+
+<script>
+const waitingList = {{ waiting_list | tojson }};
+const waitingCanvas = document.getElementById("waitingListChart");
+
+if (waitingCanvas) {
+
+    new Chart(waitingCanvas, {
+        type: "bar",
+        data: {
+            labels: waitingList.map(d => d.district_name),
+            datasets: [
+                ["short_wait", "Up to 3 months", "#238443"],
+                ["medium_wait", "3 to 6 months", "#fc8d59"],
+                ["long_wait", "Over 6 months", "#d73027"]
+            ].map(([key, label, colour]) => ({
+                label: label,
+                data: waitingList.map(d => d[key]),
+                backgroundColor: colour
+            }))
+        },
+        options: {
+            indexAxis: "y",
+            responsive: true,
+            maintainAspectRatio: false,
+            interaction: { mode: "index", axis: "y", intersect: false },
+            scales: {
+                x: {
+                    stacked: true,
+                    title: { display: true, text: "Households waiting" },
+                    ticks: { precision: 0 }
+                },
+                y: {
+                    stacked: true,
+                    grid: { display: false },
+                    ticks: { autoSkip: false }
+                }
+            }
+        }
+    });
+}
+</script>
+
+{% endblock %}

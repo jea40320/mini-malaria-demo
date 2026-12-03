@@ -1,0 +1,36 @@
+
+{% extends "base.html" %}
+
+{% block title %}Import Complete | Demo Charity Data Hub{% endblock %}
+
+{% block content %}
+
+<div class="page-heading">
+    <h1>Import Complete</h1>
+    <p>The household data has been successfully imported.</p>
+</div>
+
+<div class="success-message">
+
+    <h2>Import successful!</h2>
+
+    <p><strong>Batch ID:</strong> {{ result.batch_id }}</p>
+    <p><strong>File:</strong> {{ result.filename }}</p>
+    <p><strong>Records imported:</strong> {{ result.imported_count }}</p>
+    <p><strong>Records auto-corrected:</strong> {{ result.corrected_count }}</p>
+
+</div>
+
+<div class="action-buttons">
+
+    <a href="{{ url_for('import_data') }}" class="button-link">
+        Import another file
+    </a>
+
+    <a href="{{ url_for('home') }}" class="button-secondary">
+        Return home
+    </a>
+
+</div>
+
+{% endblock %}

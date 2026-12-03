@@ -1,0 +1,11 @@
+/* The navy bar and footer on every page */
+.site-header { background: #203747; color: #fff; font-family: var(--app-font); line-height: 1.6; }
+.site-header .header-inner { max-width: 1100px; margin: auto; padding: 11px 24px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px 16px; }
+.site-header .brand { display: flex; align-items: center; gap: 12px; color: #fff; text-decoration: none; font-weight: 700; font-size: 19px; }
+.site-header .brand-icon { background: #27877f; padding: 4px 9px; border-radius: 8px; font-size: 14px; }
+.site-header nav { display: flex; flex-direction: row; gap: 6px 24px; flex-wrap: wrap; }
+.site-header nav a { color: #e1eeed; text-decoration: none; font-size: 14px; }
+.site-header nav a:hover { color: #fff; }
+@media (max-width: 600px) { .site-header .header-inner { padding: 10px 16px; } }
+.site-footer { text-align: center; padding: 5px 16px; font-family: var(--app-font); font-size: 12px; line-height: 1.5; color: #5f6f7a; border-top: 1px solid #d8e3ec; }
+button, input, select, textarea { font-family: inherit; }

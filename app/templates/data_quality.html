@@ -1,0 +1,189 @@
+{% extends "base.html" %}
+
+{% block title %}Data Quality Checks | Demo Charity Data Hub{% endblock %}
+
+{% block content %}
+
+<style>
+    .dq-page { max-width: 1100px; margin: 0 auto; padding: 0 0 20px; }
+    .dq-page h2 { margin: 20px 0 0; font-size: 15px; color: #263445; }
+    .dq-page > p { color: #52636d; }
+    .dq-message { padding: 11px 15px; border-radius: 7px; margin: 14px 0; }
+    .dq-done { background: #e3f4e6; color: #166534; }
+    .dq-problem { background: #fbd0d0; color: #9f1239; }
+    .dq-card { background: white; border: 1px solid #dce5e7; border-left: 6px solid #e0c200; border-radius: 9px; padding: 16px 18px; margin-top: 14px; }
+    .dq-top { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; }
+    .dq-tag { font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 20px; background: #fff3a3; color: #5c4d00; }
+    .dq-card p { margin: 8px 0; font-size: 14px; }
+    .dq-card form { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px; margin: 12px 0 6px; font-size: 13px; }
+    .dq-card label span { display: block; margin-bottom: 3px; color: #52636d; }
+    .dq-card select, .dq-card input[type=text] { padding: 7px 8px; border: 1px solid #cbd5e1; border-radius: 5px; min-width: 190px; font: inherit; }
+    .dq-card label.remember { display: flex; align-items: center; gap: 6px; padding-bottom: 8px; white-space: nowrap; }
+    .dq-card label.remember input { width: auto; min-width: 0; margin: 0; }
+    .dq-card label.remember { width: auto; }
+    .dq-card button { background: #166534; color: white; border: 0; border-radius: 7px; padding: 9px 15px; cursor: pointer; font-weight: 650; }
+    .dq-card summary { cursor: pointer; font-size: 13px; color: #52636d; }
+    .dq-card dl { display: grid; grid-template-columns: max-content 1fr; gap: 2px 16px; font-size: 13px; }
+    .dq-card dd { margin: 0; }
+</style>
+
+<div class="dq-page">
+
+    <div class="page-top">
+        <div>
+            <h1>Data Quality Checks</h1>
+            <p>Gaps to fill in households that are already registered.</p>
+        </div>
+    </div>
+
+    {% if done %}<div class="dq-message dq-done">{{ done }}</div>{% endif %}
+    {% if problem %}<div class="dq-message dq-problem">{{ problem }}</div>{% endif %}
+
+    <h2>Unknown village ({{ items|length }})</h2>
+
+    {% for item in items %}
+        <div class="dq-card">
+
+            <div class="dq-top">
+                <strong>{{ item.reference }} &middot; {{ item.head or '(no head name)' }} &middot; District: {{ item.district_name }}</strong>
+                <span class="dq-tag">
+                    Imported as Unknown village
+                </span>
+            </div>
+
+            <p>
+                Village as written in the file:
+                <strong>{{ item.reported or '(blank or not recorded)' }}</strong>
+                {% if item.suggestions %}
+                    &nbsp; Close matches: {{ item.suggestions | join(', ') }}
+                {% endif %}
+            </p>
+
+            <form method="POST"
+                  action="{{ url_for('save_data_quality', item_id=item.id) }}">
+
+                <label>
+                    <span>Village</span>
+                    <select name="village_id">
+                        <option value="">Choose village</option>
+                        {% if item.suggestions %}
+                            <optgroup label="Close matches">
+                                {% for group in item.options %}
+                                    {% for name in item.suggestions %}
+                                        {% for village in group.villages if village.village_name == name %}
+                                            <option value="{{ village.village_id }}">{{ village.village_name }}</option>
+                                        {% endfor %}
+                                    {% endfor %}
+                                {% endfor %}
+                            </optgroup>
+                        {% endif %}
+                        {% for group in item.options %}
+                            <optgroup label="{{ group.district_name }}">
+                                {% for village in group.villages %}
+                                    <option value="{{ village.village_id }}">{{ village.village_name }}</option>
+                                {% endfor %}
+                            </optgroup>
+                        {% endfor %}
+                    </select>
+                </label>
+
+                {% if item.district_id %}
+                    <label>
+                        <span>or add a new village</span>
+                        <input type="text" name="new_village" maxlength="80">
+                    </label>
+                {% endif %}
+
+                {% if item.reported %}
+                    <label class="remember">
+                        <input type="checkbox" name="remember" value="1">
+                        Remember this spelling
+                    </label>
+                {% endif %}
+
+                <button type="submit">
+                    Save village
+                </button>
+            </form>
+
+            {% if item.original %}
+                <details>
+                    <summary>See everything the partner sent</summary>
+                    <dl>
+                        {% for heading, value in item.original.items() %}
+                            <dt>{{ heading }}</dt><dd>{{ value or '(blank)' }}</dd>
+                        {% endfor %}
+                    </dl>
+                </details>
+            {% endif %}
+
+        </div>
+    {% else %}
+        <div class="dq-message dq-done">No villages need matching.</div>
+    {% endfor %}
+
+    <h2>No head of household name ({{ no_head|length }})</h2>
+    <p>
+        A name isn't required where the GPS location was captured, but if you
+        can find it out, you can add it here.
+    </p>
+
+    {% for home in no_head %}
+        <div class="dq-card">
+            <div class="dq-top">
+                <strong>{{ home.household_ref }} &middot; District: {{ home.district_name }} &middot; Village: {{ home.village_name }}</strong>
+                <span class="dq-tag">Registered by GPS location</span>
+            </div>
+            <p>
+                Visited {{ home.visit_date }} by {{ home.fieldworker_code }}.
+                {% if home.latitude is not none and home.longitude is not none %}
+                    GPS: {{ home.latitude }}, {{ home.longitude }}
+                {% endif %}
+            </p>
+            <form method="POST" action="{{ url_for('save_head', household_id=home.household_id) }}">
+                <label>
+                    <span>Head of household (made-up name only)</span>
+                    <input type="text" name="household_head_name" maxlength="100" required>
+                </label>
+                <button type="submit">Save name</button>
+            </form>
+        </div>
+    {% else %}
+        <div class="dq-message dq-done">Every household has a name.</div>
+    {% endfor %}
+
+    <h2>Location outside Malawi ({{ outside|length }})</h2>
+    <p>
+        GPS locations more than a few kilometres outside the country, for
+        example from testing the registration form elsewhere.
+    </p>
+
+    {% for home in outside %}
+        <div class="dq-card">
+            <div class="dq-top">
+                <strong>{{ home.household_ref }} &middot; {{ home.household_head_name or '(no head name)' }} &middot; District: {{ home.district_name }} &middot; Village: {{ home.village_name }}</strong>
+                <span class="dq-tag">Check location</span>
+            </div>
+            <p>
+                Visited {{ home.visit_date }} by {{ home.fieldworker_code }}.
+                Recorded GPS: {{ home.latitude }}, {{ home.longitude }}
+            </p>
+            <form method="POST" action="{{ url_for('save_household_location', household_id=home.household_id) }}">
+                <label>
+                    <span>Correct latitude</span>
+                    <input type="text" name="latitude" inputmode="text" required>
+                </label>
+                <label>
+                    <span>Correct longitude</span>
+                    <input type="text" name="longitude" inputmode="text" required>
+                </label>
+                <button type="submit">Save location</button>
+            </form>
+        </div>
+    {% else %}
+        <div class="dq-message dq-done">All recorded locations are in Malawi.</div>
+    {% endfor %}
+
+</div>
+
+{% endblock %}

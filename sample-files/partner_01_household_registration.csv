@@ -1,0 +1,17 @@
+partner_code,partner_household_ref,district_name,village_name,household_members,sleeping_spaces,existing_nets,registration_date,enumerator_code,household_head_name
+PARTNER-01,P01-HH-001,Lilongwe,Chisomo,4,2,1,2026-10-20,ENUM-07,Demo-Head 5001
+PARTNER-01,P01-HH-002,Lilongwe,Mwayi,6,3,2,2026-10-20,ENUM-07,Demo-Head 5002
+PARTNER-01,P01-HH-003,Dedza,Thandizo,5,3,0,2026-10-21,ENUM-12,Demo-Head 5003
+PARTNER-01,P01-HH-004,Dedza,Mphatso,7,4,2,2026-10-21,ENUM-12,Demo-Head 5004
+PARTNER-01,P01-HH-005,Mangochi,Nthanda,3,2,1,2026-10-22,ENUM-09,Demo-Head 5005
+PARTNER-01,P01-HH-006,Mangochi,Chikondi,5,3,0,2026-10-22,ENUM-09,Demo-Head 5006
+PARTNER-01,P01-HH-007,Lilongwe,chisomo,4,2,1,2026-10-23,ENUM-07,Demo-Head 5007
+PARTNER-01,P01-HH-008,Dedza,Thandizo Village,6,3,1,2026-10-23,ENUM-12,Demo-Head 5008
+PARTNER-01,P01-HH-009,Mangochi,Nthanda,2,1,0,2026-10-24,ENUM-09,Demo-Head 5009
+PARTNER-01,P01-HH-010,Lilongwe,Chisomoo,5,2,1,2026-10-24,ENUM-07,Demo-Head 5010
+PARTNER-01,P01-HH-011,Dedza,Unknown Village,4,2,1,2026-10-25,ENUM-12,Demo-Head 5011
+PARTNER-01,P01-HH-012,Mangochi,Chikondi,0,2,1,2026-11-25,ENUM-09,Demo-Head 5012
+PARTNER-01,P01-HH-013,Lilongwe,Mwayi,4,2,-1,2026-11-26,ENUM-07,Demo-Head 5013
+PARTNER-01,P01-HH-014,Dedza,Mphatso,5,3,1,01/12/2026,ENUM-12,Demo-Head 5014
+PARTNER-01,P01-HH-003,Dedza,Thandizo,3,2,0,2026-12-01,ENUM-12,Demo-Head 5015
+PARTNER-01,,Mangochi,Chikondi,4,2,0,2026-12-02,ENUM-09,Demo-Head 5016

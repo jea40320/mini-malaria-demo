@@ -1,0 +1,46 @@
+
+{% extends "base.html" %}
+
+{% block title %}Registration Successful | Demo Charity Data Hub{% endblock %}
+
+{% block content %}
+
+<div class="page-heading">
+    <h1>Registration Successful</h1>
+    <p>The household record has been saved successfully.</p>
+</div>
+
+<div class="form-card">
+
+    <div class="success-message">
+        <strong>Registration complete!</strong>
+        <p>Household reference:</p>
+        <h2>{{ household['household_ref'] }}</h2>
+    </div>
+
+    <section class="form-section">
+        <h2>Household Details</h2>
+
+        <p><strong>Country:</strong> {{ household['country_name'] }}</p>
+        <p><strong>District:</strong> {{ household['district_name'] }}</p>
+        <p><strong>Village:</strong> {{ household['village_name'] }}</p>
+        <p><strong>Household members:</strong> {{ household['household_members'] }}</p>
+        <p><strong>Sleeping spaces:</strong> {{ household['sleeping_spaces'] }}</p>
+        <p><strong>Existing usable nets:</strong> {{ household['existing_nets'] }}</p>
+        <p><strong>Date of visit:</strong> {{ household['visit_date'] }}</p>
+    </section>
+
+    <section class="form-section">
+        <h2>Registration Information</h2>
+
+        <p><strong>Household reference:</strong> {{ household['household_ref'] }}</p>
+        <p><strong>Fieldworker:</strong> {{ household['fieldworker_code'] }}</p>
+    </section>
+
+    <a href="{{ url_for('register') }}" class="button-link">
+        Register Another Household
+    </a>
+
+</div>
+
+{% endblock %}

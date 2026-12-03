@@ -1,0 +1,279 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Demo Charity | Data Hub</title>
+
+    {% include "_font.html" %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='header.css') }}">
+
+    <style>
+        * { box-sizing: border-box; }
+        body { margin: 0; font-family: var(--app-font); background: #ecf4fb; color: #263746; }
+
+        .container { max-width: 1100px; margin: 0 auto; padding: 14px 24px 0; }
+        .page-top h1 { margin: 0 0 8px; font-size: 18px; line-height: 1.4; color: #203747; }
+        .welcome p { margin: 0; font-size: 14px; line-height: 1.45; color: #52636d; }
+        .welcome .small { margin-top: 6px; font-size: 12px; color: #7b898f; }
+
+        .columns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px; margin-top: 10px; }
+
+        /* Five equal rows in each column, so the cards line up across */
+        .column { display: grid; grid-template-rows: auto repeat(5, 1fr); gap: 6px; align-content: start; padding: 6px 10px 10px; border: 1px solid #c8d9e8; border-radius: 14px; }
+        .column h2 { margin: 0; font-size: 16px; color: #174f55; text-align: center; }
+        .import-card { grid-row: 6; }
+
+        .card { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 60px; padding: 8px 14px; background: white; border: 1px solid #d3e0ea; border-radius: 10px; box-shadow: 0 2px 5px rgba(0, 0, 0, 0.04); text-align: left; text-decoration: none; color: inherit; font: inherit; transition: transform 0.15s, box-shadow 0.15s; }
+        a.card:hover, button.card:hover { transform: translateY(-2px); box-shadow: 0 5px 12px rgba(0, 0, 0, 0.09); border-color: #8ab3b5; }
+        button.card { cursor: pointer; }
+        .card-off { background: #dce1e6; border-color: #b9c3cc; box-shadow: none; }
+        .card-off .card-content h3 { color: #4a5661; }
+        .card-off .card-content p { color: #53606b; }
+        .card-off .card-icon { filter: grayscale(1); opacity: 0.65; }
+        .card-icon { flex: 0 0 32px; font-size: 23px; text-align: center; }
+        .card-content { flex: 1; min-width: 0; }
+        .card-content h3 { margin: 0 0 3px; font-size: 15px; color: #174f55; }
+        .card-content p { margin: 0; font-size: 13px; line-height: 1.4; color: #5d6f79; }
+        .status-scope { flex-shrink: 0; padding: 3px 8px; border-radius: 20px; background: #fcebd8; color: #89531b; font-size: 10px; font-weight: bold; text-transform: uppercase; }
+
+        .reset-panel { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; margin-top: 10px; padding: 8px 16px; background: white; border: 1px dashed #b8c6c9; border-radius: 10px; font-size: 12px; }
+        .reset-panel > div { flex: 1 1 260px; }
+        .reset-panel p { margin: 0; color: #52636d; line-height: 1.4; }
+        .reset-panel .reset-ok { margin-top: 4px; color: #166534; font-weight: 700; }
+        .reset-panel .reset-bad { margin-top: 4px; color: #9f1239; font-weight: 700; }
+        .reset-panel button { background: white; color: #9f1239; border: 1px solid #9f1239; border-radius: 7px; padding: 7px 14px; font-weight: 700; cursor: pointer; }
+
+        .notice {
+            display: none;
+            margin-top: 14px;
+            padding: 20px 22px;
+            background: #fff8ed;
+            border: 1px solid #efd5ae;
+            border-left: 5px solid #d99a45;
+            border-radius: 8px;
+        }
+
+        .notice.show {
+            display: block;
+        }
+
+        .notice h3 {
+            margin: 0 0 8px;
+            color: #80501d;
+            font-size: 18px;
+        }
+
+        .notice p {
+            margin: 0;
+            line-height: 1.6;
+            color: #655747;
+        }
+
+        .notice-close {
+            margin-top: 12px;
+            padding: 7px 14px;
+            border: 0;
+            border-radius: 5px;
+            background: #805d35;
+            color: white;
+            cursor: pointer;
+            font-size: 13px;
+        }
+
+
+        @media (max-width: 700px) {
+            .container { padding: 16px 16px 0; }
+            .columns { grid-template-columns: 1fr; gap: 20px; }
+            .column { grid-template-rows: none; }
+            .import-card { grid-row: auto; margin-top: 14px; }
+            .card { flex-wrap: wrap; row-gap: 5px; }
+            .card-content { flex-basis: calc(100% - 44px); }
+            .status-scope { margin-left: 44px; }
+        }
+    </style>
+</head>
+
+<body>
+
+    {% include "_header.html" %}
+
+    <main class="container">
+
+        <div class="page-top">
+            <h1>Data Collection, Integration &amp; Insights</h1>
+        </div>
+
+        <section class="welcome">
+            <p>
+                <strong> This is a mini demo of a system to handle data capture, partner data imports, and reporting. It uses a fictional malaria
+                net distribution programme in Malawi. </strong>
+            </p>
+            <p class="small">
+                Demo Charity is fictional, and its households and programme activity are
+                invented. Map population and malaria figures come from public datasets.
+                Not affiliated with any charity.
+            </p>
+        </section>
+
+        <div class="columns">
+
+            <section class="column">
+                <h2>Data Entry &amp; Imports</h2>
+
+                <a class="card" href="{{ url_for('register') }}">
+                    <span class="card-icon">📝</span>
+                    <span class="card-content">
+                        <h3>Register a Household</h3>
+                        <p>Details, location, sleeping spaces and existing nets.</p>
+                    </span>
+                </a>
+                <button class="card card-off" type="button" onclick="showNotice('distribution')">
+                    <span class="card-icon">🦟</span>
+                    <span class="card-content">
+                        <h3>Log a Net Distribution</h3>
+                        <p>Record nets given to households.</p>
+                    </span>
+                    <span class="status-scope">Outside demo scope</span>
+                </button>
+                <button class="card card-off" type="button" onclick="showNotice('followup')">
+                    <span class="card-icon">📋</span>
+                    <span class="card-content">
+                        <h3>Record a Follow-up Visit</h3>
+                        <p>Record visits and outcomes.</p>
+                    </span>
+                    <span class="status-scope">Outside demo scope</span>
+                </button>
+                <a class="card import-card" href="{{ url_for('import_data') }}">
+                    <span class="card-icon">📂</span>
+                    <span class="card-content">
+                        <h3>Import Partner Data</h3>
+                        <p>Upload a CSV, review and import. Household data for now.</p>
+                    </span>
+                </a>
+            </section>
+
+            <section class="column">
+                <h2>Reports &amp; Insights</h2>
+
+                <a class="card" href="{{ url_for('malawi_map') }}">
+                    <span class="card-icon">🗺️</span>
+                    <span class="card-content">
+                        <h3>Programme Maps</h3>
+                        <p>Population, density and malaria prevalence.</p>
+                    </span>
+                </a>
+                <a class="card" href="{{ url_for('household_coverage') }}">
+                    <span class="card-icon">🏠</span>
+                    <span class="card-content">
+                        <h3>Household &amp; Net Coverage</h3>
+                        <p>Needs, existing nets and unmet need.</p>
+                    </span>
+                </a>
+                <a class="card" href="{{ url_for('reports') }}">
+                    <span class="card-icon">📊</span>
+                    <span class="card-content">
+                        <h3>Registration &amp; Distribution</h3>
+                        <p>Activity, waiting times and progress.</p>
+                    </span>
+                </a>
+                <a class="card" href="{{ url_for('follow_up') }}">
+                    <span class="card-icon">📅</span>
+                    <span class="card-content">
+                        <h3>Follow-up Activity</h3>
+                        <p>Visits due, overdue and completed.</p>
+                    </span>
+                </a>
+                <a class="card" href="{{ url_for('data_quality') }}">
+                    <span class="card-icon">🔍</span>
+                    <span class="card-content">
+                        <h3>Data Quality Checks</h3>
+                        <p>Unknown villages, missing names and odd locations.</p>
+                    </span>
+                </a>
+            </section>
+
+        </div>
+
+        <!-- OUT-OF-SCOPE NOTICE -->
+
+        <div class="notice" id="notice">
+            <h3 id="notice-title"></h3>
+            <p id="notice-message"></p>
+            <button class="notice-close" type="button" onclick="closeNotice()">
+                Close
+            </button>
+        </div>
+
+
+        <!-- RESET -->
+
+        <section class="reset-panel" id="reset">
+            <div>
+                <p>
+                    <strong>Reset demo data.</strong> This puts the database back to
+                    its starting data for demonstration purposes. Everything added or changed since, by anyone, is
+                    removed.
+                </p>
+                {% if request.args.get('reset') == 'done' %}
+                    <p class="reset-ok">Done: the demo data is back to its starting point, dated to today.</p>
+                {% elif request.args.get('reset') == 'missing' %}
+                    <p class="reset-bad">Reset isn't set up yet: there's no saved starting copy of the database.</p>
+                {% elif request.args.get('reset') == 'failed' %}
+                    <p class="reset-bad">The reset didn't work. Please try again in a moment.</p>
+                {% endif %}
+            </div>
+
+            <form method="POST" action="{{ url_for('reset_demo') }}"
+                  onsubmit="return confirm('Reset the demo data? Anything added or changed since the starting point will be removed.');">
+                <button type="submit">Reset database</button>
+            </form>
+        </section>
+
+    </main>
+
+    {% include "_footer.html" %}
+
+
+    <script>
+        function showNotice(feature) {
+
+            const notice = document.getElementById("notice");
+            const title = document.getElementById("notice-title");
+            const message = document.getElementById("notice-message");
+
+            if (feature === "distribution") {
+                title.textContent = "Net Distribution Recording";
+                message.textContent =
+                    "Recording net distributions is outside the scope " +
+                    "of this demonstration. Fictional distribution " +
+                    "records can be used to demonstrate possible reports.";
+            }
+
+            if (feature === "followup") {
+                title.textContent = "Household Follow-up Recording";
+                message.textContent =
+                    "Recording household follow-up visits is outside " +
+                    "the scope of this demonstration. Fictional follow-up " +
+                    "records can be used to demonstrate possible reports.";
+            }
+
+            notice.classList.add("show");
+
+            notice.scrollIntoView({
+                behavior: "smooth",
+                block: "nearest"
+            });
+        }
+
+        function closeNotice() {
+            document.getElementById("notice").classList.remove("show");
+        }
+    </script>
+
+</body>
+
+</html>

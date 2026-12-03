@@ -1,0 +1,690 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+
+<style>
+    .coverage-page {
+        max-width: 1500px;
+        margin: 0 auto;
+        padding: 10px 0 40px;
+        color: #263445;
+    }
+
+    .coverage-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 20px;
+        margin-bottom: 24px;
+    }
+
+    .coverage-header h1 {
+        margin: 0 0 7px;
+        font-size: 28px;
+        font-weight: 700;
+    }
+
+    .coverage-header p {
+        margin: 0;
+        color: #718096;
+        font-size: 14px;
+    }
+
+
+    .section-heading {
+        margin: 30px 0 14px;
+        font-size: 18px;
+        font-weight: 700;
+        color: #263445;
+    }
+
+    .section-subtitle {
+        color: #718096;
+        font-size: 13px;
+        margin: -7px 0 15px;
+    }
+
+    .summary-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 15px;
+    }
+
+    .summary-card {
+        background: #fff;
+        border: 1px solid #e4eaf0;
+        border-radius: 12px;
+        padding: 19px;
+        box-shadow: 0 2px 8px rgba(25, 45, 65, 0.035);
+    }
+
+    .summary-label {
+        color: #718096;
+        font-size: 12px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: .045em;
+    }
+
+    .summary-value {
+        font-size: 29px;
+        font-weight: 750;
+        margin-top: 7px;
+        color: #263445;
+        line-height: 1.2;
+    }
+
+    .summary-note {
+        color: #8a97a6;
+        font-size: 12px;
+        margin-top: 5px;
+    }
+
+    .card-row {
+        display: flex;
+        justify-content: space-between;
+        gap: 10px;
+        margin-top: 9px;
+        font-size: 14px;
+    }
+
+    .progress-track {
+        height: 9px;
+        background: #edf1f4;
+        border-radius: 20px;
+        overflow: hidden;
+        margin-top: 12px;
+    }
+
+    .progress-fill {
+        height: 100%;
+        background: #329b79;
+        border-radius: 20px;
+    }
+
+    .chart-card {
+        background: #fff;
+        border: 1px solid #e4eaf0;
+        border-radius: 12px;
+        padding: 20px;
+        box-shadow: 0 2px 8px rgba(25, 45, 65, 0.035);
+        min-width: 0;
+    }
+
+    .chart-card h3 {
+        margin: 0 0 5px;
+        font-size: 15px;
+        font-weight: 700;
+        color: #263445;
+    }
+
+    .chart-description {
+        color: #8491a0;
+        font-size: 12px;
+        margin-bottom: 15px;
+    }
+
+    .district-chart-wrap {
+        height: 760px;
+        position: relative;
+    }
+
+    .chart-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 15px;
+        margin-top: 15px;
+    }
+
+    .compact-chart-wrap {
+        height: 260px;
+        position: relative;
+    }
+
+    .scatter-chart-wrap {
+        height: 390px;
+        position: relative;
+    }
+
+    .activity-chart-wrap {
+        height: 310px;
+        position: relative;
+    }
+
+    .context-note {
+        background: #f3f7f6;
+        border-left: 4px solid #329b79;
+        border-radius: 7px;
+        padding: 13px 16px;
+        color: #52665f;
+        font-size: 13px;
+        line-height: 1.55;
+        margin-top: 15px;
+    }
+
+    .village-card {
+        background: #fff;
+        border: 1px solid #e4eaf0;
+        border-radius: 12px;
+        padding: 20px;
+        margin-top: 15px;
+    }
+
+    .village-toolbar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 15px;
+        margin-bottom: 15px;
+    }
+
+    .village-search {
+        width: 280px;
+        max-width: 100%;
+        border: 1px solid #dce3e9;
+        border-radius: 7px;
+        padding: 9px 12px;
+        font-size: 13px;
+    }
+
+    .table-scroll {
+        overflow-x: auto;
+    }
+
+    .village-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 13px;
+    }
+
+    .village-table th {
+        background: #f5f7f9;
+        color: #64748b;
+        text-align: left;
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: .035em;
+        padding: 11px 12px;
+        white-space: nowrap;
+    }
+
+    .village-table td {
+        padding: 11px 12px;
+        border-bottom: 1px solid #edf0f3;
+        color: #3c4a59;
+    }
+
+    .village-table tbody tr:hover {
+        background: #f8fafb;
+    }
+
+    .number-cell {
+        text-align: right;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .disclaimer {
+        text-align: center;
+        color: #8a97a6;
+        font-size: 11px;
+        margin-top: 25px;
+    }
+
+    .empty-message {
+        color: #8491a0;
+        text-align: center;
+        padding: 25px;
+        font-size: 13px;
+    }
+
+    @media (max-width: 1000px) {
+        .summary-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    @media (max-width: 700px) {
+        .coverage-header {
+            flex-direction: column;
+        }
+
+        .chart-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .district-chart-wrap {
+            height: 700px;
+        }
+
+        .summary-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .summary-card {
+            padding: 14px;
+        }
+
+        .summary-value {
+            font-size: 24px;
+        }
+
+        .village-toolbar {
+            align-items: flex-start;
+            flex-direction: column;
+        }
+
+        .village-search {
+            width: 100%;
+        }
+    }
+    .shade-key {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 7px;
+        font-size: 12px;
+        color: #718096;
+        margin-bottom: 8px;
+    }
+
+    .shade-ramp {
+        width: 130px;
+        height: 10px;
+        border-radius: 5px;
+        background: linear-gradient(to right, #e3f1ec, #0d4436);
+    }
+
+    .village-card .table-scroll {
+        max-height: 480px;
+        overflow: auto;
+    }
+
+    .village-table thead th {
+        position: sticky;
+        top: 0;
+    }
+</style>
+<style>
+    .follow-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    .follow-table th, .follow-table td { padding: 8px 10px; border-bottom: 1px solid #e5ebed; text-align: left; }
+    .follow-table th { position: sticky; top: 0; background: #f4f7f8; }
+    .follow-table .num { text-align: center; }
+    .follow-scroll { max-height: 440px; overflow: auto; }
+    @media (max-width: 600px) {
+        .planner th, .planner td { padding: 6px 3px; font-size: 11px; text-align: center; }
+        .planner th:first-child, .planner td:first-child { text-align: left; }
+        .follow-table:not(.planner) thead { display: none; }
+        .follow-table:not(.planner), .follow-table:not(.planner) tbody,
+        .follow-table:not(.planner) tr { display: block; width: 100%; }
+        .follow-table:not(.planner) tr { padding: 8px 0; border-bottom: 2px solid #dce5e7; }
+        .follow-table:not(.planner) td { display: flex; justify-content: space-between; gap: 12px; padding: 2px 4px; border: 0; text-align: right; }
+        .follow-table:not(.planner) td::before { content: attr(data-label); color: #718096; text-align: left; }
+    }
+    .planner button { background: none; border: 0; padding: 0; color: #28747a; font: inherit; cursor: pointer; text-decoration: underline; }
+    .follow-filters { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 14px; }
+    .follow-filters button, .follow-filters select { padding: 8px 12px; border: 1px solid #b9c4ca; border-radius: 6px; background: white; color: #263f50; font: inherit; font-size: 13px; cursor: pointer; }
+    .follow-filters button.active { background: #263f50; color: white; }
+    .follow-filters button:hover:not(.active) { background: #e5edf1; }
+    .follow-card { margin-top: 15px; }
+</style>
+
+<style>
+    /* Same compact heading and cards on all the report pages */
+    .coverage-page { padding-top: 0; }
+    .summary-card { padding: 12px 16px; }
+    .summary-value { margin-top: 3px; }
+    .summary-note { margin-top: 3px; line-height: 1.4; }
+    .summary-card.tint-overdue { background: #fde3e3; border-color: #d7302755; border-top: 4px solid #d73027; }
+    .summary-card.tint-soon { background: #ffe8d1; border-color: #e8710a55; border-top: 4px solid #e8710a; }
+    .summary-card.tint-later-90 { background: #fff6c2; border-color: #d9b80055; border-top: 4px solid #d9b800; }
+    .summary-card.tint-later { background: #eef6d5; border-color: #8fb33955; border-top: 4px solid #8fb339; }
+    .summary-card.tint-done { background: #e0f2e5; border-color: #23844355; border-top: 4px solid #238443; }
+    .summary-card[class*="tint-"] .summary-label, .summary-card[class*="tint-"] .summary-note { color: #4a5568; }
+    .context-note { padding: 9px 14px; }
+</style>
+
+<div class="coverage-page">
+    <div class="page-top">
+        <h1>Follow-up Activity</h1>
+    </div>
+
+    <div class="summary-grid" style="grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));">
+        <div class="summary-card tint-overdue">
+            <div class="summary-label">Overdue</div>
+            <div class="summary-value">{{ counts.overdue }}</div>
+            <div class="summary-note">Due before today, no visit recorded</div>
+        </div>
+        <div class="summary-card tint-soon">
+            <div class="summary-label">Due in next 30 days</div>
+            <div class="summary-value">{{ counts.next_30 }}</div>
+            <div class="summary-note">Including today</div>
+        </div>
+        <div class="summary-card tint-later-90">
+            <div class="summary-label">Due in 31–90 days</div>
+            <div class="summary-value">{{ counts.next_90 }}</div>
+            <div class="summary-note">Plan ahead</div>
+        </div>
+        <div class="summary-card tint-later">
+            <div class="summary-label">Due later</div>
+            <div class="summary-value">{{ counts.later }}</div>
+            <div class="summary-note">More than 90 days away</div>
+        </div>
+        <div class="summary-card tint-done">
+            <div class="summary-label">Completed</div>
+            <div class="summary-value">{{ counts.completed }}</div>
+            <div class="summary-note">9-month visits recorded</div>
+        </div>
+    </div>
+
+    <div class="context-note" style="margin-bottom: 15px;">
+        9-month visits are due nine months after the first delivery.
+        Please see the <a href="#visit-list" id="visitListLink" style="color: #287b68; font-weight: 600;">visit list below</a> for details of overdue visits.
+    </div>
+
+    <div class="chart-card follow-card">
+        <h3>Visit timeline</h3>
+        <div class="chart-description">Households by the month their visit falls due</div>
+        <div style="height: 300px; position: relative;"><canvas id="timelineChart"></canvas></div>
+    </div>
+
+    <div class="chart-card follow-card">
+        <h3>District visit planner</h3>
+        <div class="chart-description">Households to visit. Darker cells mean more visits. Click a district to filter the list below.</div>
+        <div class="follow-scroll">
+            <table class="follow-table planner">
+                <thead><tr><th>District</th><th class="num">Overdue</th><th class="num">0–30 days</th><th class="num">31–60 days</th><th class="num">61–90 days</th><th class="num">Total</th></tr></thead>
+                <tbody>
+                {% for name, cells in planner_rows %}
+                    <tr>
+                        <td><button type="button" data-district="{{ name }}">{{ name }}</button></td>
+                        {% for n in cells %}
+                        <td class="num" {% if n %}style="background: rgba({{ '215,48,39' if loop.first else '252,141,89' }}, {{ [0.18 + n * 0.12, 0.75] | min }});"{% endif %}>{{ n or "–" }}</td>
+                        {% endfor %}
+                        <td class="num"><strong>{{ cells | sum }}</strong></td>
+                    </tr>
+                {% else %}
+                    <tr><td colspan="6">No visits overdue or due in the next 90 days.</td></tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="chart-card follow-card">
+        <h3 id="visit-list">Visit list</h3>
+        <div class="follow-filters">
+            <button type="button" data-window="overdue">Overdue only</button>
+            <button type="button" data-window="30" class="active">Next month</button>
+            <button type="button" data-window="60">Next 2 months</button>
+            <button type="button" data-window="90">Next 3 months</button>
+            <button type="button" data-window="all">All outstanding</button>
+            <select id="districtFilter" aria-label="District">
+                <option value="">All districts</option>
+                {% for name in outstanding | map(attribute="district") | unique | sort %}
+                <option>{{ name }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="chart-description">Overdue visits are always included. <strong id="visitCount"></strong></div>
+        <div class="follow-scroll">
+            <table class="follow-table">
+                <thead><tr><th>Due</th><th>Status</th><th>District</th><th>Village</th><th>Household</th><th>Head of household</th><th class="num">Nets</th></tr></thead>
+                <tbody id="visitRows"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- ============================================ -->
+    <!-- 9-MONTH MONITORING -->
+    <!-- ============================================ -->
+
+    <h2 class="section-heading">9-month net monitoring</h2>
+
+    <p class="section-subtitle">
+        Condition of distributed nets at the follow-up visit
+        (simulated demonstration data)
+    </p>
+
+    {% if monitoring.visits %}
+
+    <div class="summary-grid" style="margin-bottom: 15px;">
+
+        <div class="summary-card">
+            <div class="summary-label">Visits recorded</div>
+            <div class="summary-value">
+                {{ "{:,}".format(monitoring.visits) }}
+            </div>
+            <div class="summary-note">
+                Covering {{ "{:,}".format(monitoring.nets) }} distributed nets
+            </div>
+        </div>
+
+        <div class="summary-card">
+            <div class="summary-label">Nets still hung</div>
+            <div class="summary-value">{{ monitoring.hung_pct }}%</div>
+            <div class="summary-note">
+                {{ "{:,}".format(monitoring.hung) }} nets, good or damaged
+            </div>
+        </div>
+
+        <div class="summary-card">
+            <div class="summary-label">Households with all nets hung</div>
+            <div class="summary-value">{{ monitoring.all_hung_pct }}%</div>
+            <div class="summary-note">
+                {{ "{:,}".format(monitoring.all_hung) }} of visited households
+            </div>
+        </div>
+
+    </div>
+
+    <div class="chart-card">
+        <h3>What happened to the distributed nets?</h3>
+        <div class="chart-description">Share of all nets checked</div>
+        <div style="height: 150px; position: relative;">
+            <canvas id="monitoringChart"></canvas>
+        </div>
+    </div>
+
+    <div class="chart-card" style="margin-top: 15px;">
+        <h3>Net condition by district</h3>
+        <div class="chart-description">
+            Lowest proportion of nets hung at the top. Some districts have
+            few visits, so check the counts when hovering.
+        </div>
+        <div class="district-chart-wrap">
+            <canvas id="monitoringDistrictChart"></canvas>
+        </div>
+    </div>
+
+    {% else %}
+
+    <div class="chart-card">
+        <div class="empty-message">No 9-month visits recorded yet.</div>
+    </div>
+
+    {% endif %}
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+<script>
+Chart.defaults.font.family =
+    getComputedStyle(document.documentElement).getPropertyValue("--app-font");
+</script>
+<script>
+const dashboardData = {{ chart_data | tojson }};
+
+function formatNumber(value) {
+    return Number(value).toLocaleString("en-GB");
+}
+
+const timeline = dashboardData.timeline;
+
+new Chart(document.getElementById("timelineChart"), {
+    type: "bar",
+    data: {
+        labels: timeline.labels,
+        datasets: [
+            ["completed", "Completed", "#238443"],
+            ["overdue", "Overdue", "#d73027"],
+            ["scheduled", "Scheduled", "#fc8d59"]
+        ].map(([key, label, colour]) => ({ label: label, data: timeline[key], backgroundColor: colour }))
+    },
+    options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        interaction: { mode: "index", intersect: false },
+        scales: { x: { stacked: true }, y: { stacked: true, ticks: { precision: 0 } } }
+    }
+});
+
+let visitWindow = "30";
+const districtFilter = document.getElementById("districtFilter");
+
+function showVisits() {
+    const list = dashboardData.outstanding.filter(v =>
+        (visitWindow === "all" ||
+            v.days < 0 ||
+            (visitWindow !== "overdue" && v.days <= Number(visitWindow))) &&
+        (!districtFilter.value || v.district === districtFilter.value)
+    );
+    const body = document.getElementById("visitRows");
+    body.replaceChildren(...list.map(v => {
+        const row = document.createElement("tr");
+        const plural = n => n + (n === 1 ? " day" : " days");
+        const status = v.days < 0 ? "Overdue by " + plural(-v.days)
+            : v.days === 0 ? "Due today" : "Due in " + plural(v.days);
+        [v.due, status, v.district, v.village, v.ref, v.head, v.nets].forEach((value, i) => {
+            const cell = document.createElement("td");
+            cell.dataset.label = ["Due", "Status", "District", "Village",
+                "Household", "Head of household", "Nets"][i];
+            cell.textContent = value;
+            if (i === 1 && v.days < 0) cell.style.color = "#b3261e";
+            if (i === 6) cell.className = "num";
+            row.appendChild(cell);
+        });
+        return row;
+    }));
+    document.getElementById("visitCount").textContent = list.length + " households shown.";
+}
+
+document.querySelectorAll("[data-window]").forEach(button => button.addEventListener("click", () => {
+    visitWindow = button.dataset.window;
+    document.querySelectorAll("[data-window]").forEach(b => b.classList.toggle("active", b === button));
+    showVisits();
+}));
+
+districtFilter.addEventListener("change", showVisits);
+
+document.querySelectorAll("[data-district]").forEach(button => button.addEventListener("click", () => {
+    districtFilter.value = button.dataset.district;
+    document.querySelector('[data-window="90"]').click();
+    districtFilter.scrollIntoView({ behavior: "smooth", block: "center" });
+}));
+
+showVisits();
+
+// ================================================
+// 9-MONTH MONITORING
+// ================================================
+
+const netStatuses = [
+    ["nets_hung_good", "Hung, good", "#1f6b59"],
+    ["nets_hung_damaged", "Hung, damaged", "#7bb8a8"],
+    ["nets_present_not_hung", "Present, not hung", "#e4ad55"],
+    ["nets_unusable", "Unusable", "#d97863"],
+    ["nets_missing", "Missing", "#8a97a6"]
+];
+
+// Horizontal 100% stacked bar, one bar per group
+function monitoringBar(id, groups, labels, showLegend) {
+
+    const canvas = document.getElementById(id);
+
+    if (!canvas) {
+        return;
+    }
+
+    new Chart(canvas, {
+        type: "bar",
+
+        data: {
+            labels: labels,
+            datasets: netStatuses.map(([key, label, colour]) => ({
+                label: label,
+                data: groups.map(g => g[key] / g.nets * 100),
+                counts: groups.map(g => g[key]),
+                backgroundColor: colour
+            }))
+        },
+
+        options: {
+            indexAxis: "y",
+            maintainAspectRatio: false,
+            responsive: true,
+
+            plugins: {
+                legend: {
+                    display: showLegend,
+                    position: "top"
+                },
+                tooltip: {
+                    callbacks: {
+                        label: context =>
+                            context.dataset.label + ": " +
+                            context.raw.toFixed(1) + "% (" +
+                            formatNumber(
+                                context.dataset.counts[context.dataIndex]
+                            ) + " of " +
+                            formatNumber(groups[context.dataIndex].nets) +
+                            " nets)"
+                    }
+                }
+            },
+
+            scales: {
+                x: {
+                    stacked: true,
+                    max: 100,
+                    ticks: {
+                        callback: value => value + "%"
+                    }
+                },
+                y: {
+                    stacked: true,
+                    grid: {
+                        display: false
+                    },
+                    ticks: {
+                        autoSkip: false
+                    }
+                }
+            }
+        }
+    });
+}
+
+if (dashboardData.monitoring.nets) {
+    monitoringBar(
+        "monitoringChart", [dashboardData.monitoring], ["All nets"], true
+    );
+    monitoringBar(
+        "monitoringDistrictChart",
+        dashboardData.monitoringDistricts,
+        dashboardData.monitoringDistricts.map(g => g.district_name),
+        true
+    );
+}
+
+
+const visitListLink = document.getElementById("visitListLink");
+if (visitListLink) {
+    visitListLink.addEventListener("click", () => {
+        document.querySelector('.follow-filters [data-window="overdue"]')?.click();
+    });
+}
+</script>
+
+{% endblock %}

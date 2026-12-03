@@ -1,0 +1,1369 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Malawi Programme Maps | Demo Charity</title>
+
+    {% include "_font.html" %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='header.css') }}">
+
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        html,
+        body {
+            min-height: 100%;
+        }
+
+        body {
+            font-family: var(--app-font);
+            margin: 0;
+            background: #ecf4fb;
+            color: #263238;
+        }
+
+
+
+
+        /* ========================================
+           MAIN PAGE
+        ======================================== */
+
+        main {
+            width: calc(100% - 36px);
+            max-width: 1900px;
+            margin: 10px auto 6px;
+        }
+
+        .map-view {
+            display: none;
+        }
+
+        .map-view.active {
+            display: block;
+        }
+
+        /* ========================================
+           MAIN THREE-COLUMN LAYOUT
+        ======================================== */
+
+        .map-layout {
+            display: grid;
+
+            grid-template-columns:
+                minmax(260px, 0.9fr) minmax(0, 3fr) minmax(300px, 1fr);
+
+            gap: 15px;
+            align-items: stretch;
+
+            height: clamp(500px, calc(100vh - 118px), 1200px);
+        }
+
+        /* ========================================
+           LEFT-HAND PANEL
+        ======================================== */
+
+        .left-panel {
+            min-width: 0;
+
+            display: flex;
+            flex-direction: column;
+
+            background: white;
+            border: 1px solid #cbd4d8;
+            border-radius: 9px;
+
+            padding: 16px;
+            gap: 0;
+        }
+
+        .tabs {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .tabs button {
+            width: 100%;
+            padding: 10px 12px;
+
+            border: 1px solid #b9c4ca;
+            border-radius: 7px;
+
+            background: white;
+            color: #263f50;
+
+            font-size: 13px;
+            font-weight: 600;
+
+            cursor: pointer;
+            text-align: left;
+            line-height: 1.35;
+
+            transition: background 0.15s, color 0.15s;
+        }
+
+        .tabs button:hover {
+            background: #e5edf1;
+        }
+
+        .tabs button.active {
+            background: #263f50;
+            color: white;
+            border-color: #263f50;
+        }
+
+        /* Notes sit underneath navigation */
+
+        .map-notes {
+            margin-top: auto;
+            padding-top: 22px;
+        }
+
+        .source-note {
+            margin: 0 0 10px;
+            font-size: 12px;
+            color: #46565e;
+            line-height: 1.55;
+        }
+
+        .demo-note {
+            margin: 0;
+            padding-top: 14px;
+            border-top: 1px solid #e0e4e6;
+
+            font-size: 11px;
+            color: #68777e;
+            line-height: 1.5;
+        }
+
+        /* ========================================
+           CENTRAL MAP CONTAINER
+        ======================================== */
+
+        .map-container {
+            min-width: 0;
+            min-height: 0;
+
+            height: 100%;
+
+            display: flex;
+            flex-direction: column;
+
+            background: white;
+            border: 1px solid #cbd4d8;
+            border-radius: 9px;
+
+            overflow: hidden;
+        }
+
+        .map {
+            width: 100%;
+            height: 100%;
+            min-height: 0;
+
+            flex: 1 1 auto;
+
+            background: #e9eef0;
+            border: 0;
+        }
+
+        /* Remove the browser's rectangular focus outline
+           around clicked Leaflet polygon features */
+
+        .leaflet-container .leaflet-interactive:focus {
+            outline: none;
+        }
+
+        /* ========================================
+           RIGHT-HAND INFORMATION PANEL
+        ======================================== */
+
+        .info-panel {
+            min-width: 0;
+            min-height: 0;
+
+            height: 100%;
+            overflow-y: auto;
+
+            background: white;
+            padding: 16px;
+
+            border: 1px solid #e0e4e6;
+            border-radius: 9px;
+        }
+
+        .info-panel h2 {
+            margin: 0 0 10px;
+
+            font-size: 17px;
+            line-height: 1.3;
+
+            color: #263f50;
+        }
+
+        .info-panel p {
+            font-size: 13px;
+            line-height: 1.5;
+
+            margin: 11px 0 3px;
+            color: #46565e;
+        }
+
+        .info-value {
+            font-size: 18px;
+            font-weight: bold;
+
+            margin: 3px 0 11px;
+            line-height: 1.3;
+
+            overflow-wrap: anywhere;
+        }
+
+        .info-small {
+            font-size: 12px;
+            color: #59666d;
+            line-height: 1.55;
+            margin-top: 14px;
+        }
+
+        /* ========================================
+           MAP LEGEND
+        ======================================== */
+
+        .legend {
+            background: white;
+            padding: 15px;
+
+            border-radius: 7px;
+            line-height: 1.7;
+            font-size: 12px;
+
+            box-shadow: 0 1px 6px #999;
+        }
+
+        .legend strong {
+            display: block;
+            margin-bottom: 5px;
+            font-size: 13px;
+        }
+
+        .legend-row {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+        }
+
+        .swatch {
+            width: 19px;
+            height: 19px;
+
+            border: 1px solid #777;
+            flex-shrink: 0;
+        }
+
+        .leaflet-tooltip {
+            font-size: 12px;
+            font-weight: bold;
+            padding: 7px 10px;
+        }
+
+        /* ========================================
+           MEDIUM SCREENS / TABLETS
+        ======================================== */
+
+        @media (max-width: 1100px) {
+
+            main {
+                width: calc(100% - 24px);
+            }
+
+            .map-layout {
+                grid-template-columns:
+                    minmax(200px, 0.8fr) minmax(0, 2fr);
+
+                height: auto;
+                gap: 13px;
+            }
+
+            .left-panel {
+                grid-column: 1;
+                grid-row: 1;
+            }
+
+            .map-container {
+                grid-column: 2;
+                grid-row: 1;
+
+                height: 70vh;
+                min-height: 480px;
+            }
+
+            .info-panel {
+                grid-column: 1 / -1;
+                grid-row: 2;
+
+                height: auto;
+                max-height: none;
+            }
+
+            .tabs button {
+                font-size: 13px;
+                padding: 15px 12px;
+            }
+
+            .map-notes {
+                margin-top: 35px;
+            }
+        }
+
+        /* ========================================
+           SMALL SCREENS / MOBILE
+        ======================================== */
+
+        @media (max-width: 650px) {
+
+
+
+
+            main {
+                width: calc(100% - 20px);
+                margin: 10px auto;
+            }
+
+            .map-layout {
+                grid-template-columns: 1fr;
+                height: auto;
+                gap: 12px;
+            }
+
+            .left-panel {
+                grid-column: 1;
+                grid-row: 1;
+
+                padding: 12px;
+            }
+
+            .tabs {
+                flex-direction: row;
+                flex-wrap: wrap;
+                gap: 7px;
+            }
+
+            .tabs button {
+                flex: 1 1 100px;
+                width: auto;
+
+                padding: 11px 8px;
+                font-size: 12px;
+
+                text-align: center;
+                white-space: normal;
+            }
+
+            .map-notes {
+                margin-top: 16px;
+                padding-top: 12px;
+            }
+
+            .source-note {
+                font-size: 12px;
+                margin-bottom: 10px;
+            }
+
+            .demo-note {
+                font-size: 12px;
+                padding-top: 10px;
+            }
+
+            .map-container {
+                grid-column: 1;
+                grid-row: 2;
+
+                height: 65vh;
+                min-height: 400px;
+            }
+
+            .info-panel {
+                grid-column: 1;
+                grid-row: 3;
+
+                height: auto;
+                padding: 19px;
+            }
+
+            .info-panel h2 {
+                font-size: 17px;
+            }
+
+            .info-panel p {
+                font-size: 13px;
+            }
+
+            .info-value {
+                font-size: 17px;
+            }
+
+            .info-small {
+                font-size: 12px;
+            }
+        }
+
+
+        @media (max-width: 650px) {
+            .legend {
+                padding: 6px 8px;
+                font-size: 11px;
+                line-height: 1.45;
+                max-width: 120px;
+            }
+
+            .legend strong {
+                font-size: 11px;
+                margin-bottom: 3px;
+            }
+
+            .legend-row {
+                gap: 5px;
+            }
+
+            .swatch {
+                width: 11px;
+                height: 11px;
+            }
+        }
+
+        .leaflet-container { font-family: var(--app-font); }
+    </style>
+</head>
+
+<body>
+
+    {% include "_header.html" %}
+
+    <main>
+
+        <!-- ========================================
+         POPULATION MAP
+    ========================================= -->
+
+        <section id="population" class="map-view active">
+
+            <div class="map-layout">
+
+                <div class="left-panel">
+
+                    <nav class="tabs">
+                        <button class="active" data-view="population">
+                            Population
+                        </button>
+
+                        <button data-view="density">
+                            Population density
+                        </button>
+
+                        <button data-view="malaria">
+                            Malaria prevalence
+                        </button>
+
+                        <button data-view="need">
+                            Registered spaces still to cover
+                        </button>
+                    </nav>
+
+                    <div class="map-notes">
+
+                        <p class="source-note">
+                            Estimated population by district, 2025.
+                            Source: WorldPop. Administrative boundaries:
+                            United Nations SALB.
+                        </p>
+
+                        <p class="demo-note">
+                            All programme data in this demonstration is fictional.
+                            Population and malaria figures are estimates derived
+                            from public datasets, not household-level records.
+                        </p>
+
+                    </div>
+
+                </div>
+
+                <div class="map-container">
+                    <div id="populationMap" class="map"></div>
+                </div>
+
+                <aside class="info-panel">
+
+                    <h2 id="populationName">District information</h2>
+
+                    <p id="populationPrompt">
+                        Click a district to see its figures.
+                    </p>
+
+                    <div id="populationDetails" hidden>
+
+                        <p>Region</p>
+                        <div class="info-value" id="populationRegion"></div>
+
+                        <p>Estimated population</p>
+                        <div class="info-value" id="populationValue"></div>
+
+                        <p>Area</p>
+                        <div class="info-value" id="populationArea"></div>
+
+                        <p>Population density</p>
+                        <div class="info-value" id="populationDensity"></div>
+
+                    </div>
+
+                </aside>
+
+            </div>
+
+        </section>
+
+
+        <!-- ========================================
+         POPULATION DENSITY MAP
+    ========================================= -->
+
+        <section id="density" class="map-view">
+
+            <div class="map-layout">
+
+                <div class="left-panel">
+
+                    <nav class="tabs">
+                        <button data-view="population">
+                            Population
+                        </button>
+
+                        <button class="active" data-view="density">
+                            Population density
+                        </button>
+
+                        <button data-view="malaria">
+                            Malaria prevalence
+                        </button>
+
+                        <button data-view="need">
+                            Registered spaces still to cover
+                        </button>
+                    </nav>
+
+                    <div class="map-notes">
+
+                        <p class="source-note">
+                            Estimated people per square kilometre, 2025.
+                            Calculated using WorldPop population estimates
+                            and district areas.
+                        </p>
+
+                        <p class="demo-note">
+                            All programme data in this demonstration is fictional.
+                            Population and malaria figures are estimates derived
+                            from public datasets, not household-level records.
+                        </p>
+
+                    </div>
+
+                </div>
+
+                <div class="map-container">
+                    <div id="densityMap" class="map"></div>
+                </div>
+
+                <aside class="info-panel">
+
+                    <h2 id="densityName">District information</h2>
+
+                    <p id="densityPrompt">
+                        Click a district to see its figures.
+                    </p>
+
+                    <div id="densityDetails" hidden>
+
+                        <p>Region</p>
+                        <div class="info-value" id="densityRegion"></div>
+
+                        <p>Population density</p>
+                        <div class="info-value" id="densityValue"></div>
+
+                        <p>Estimated population</p>
+                        <div class="info-value" id="densityPopulation"></div>
+
+                        <p>Area</p>
+                        <div class="info-value" id="densityArea"></div>
+
+                    </div>
+
+                </aside>
+
+            </div>
+
+        </section>
+
+
+        <!-- ========================================
+         MALARIA PREVALENCE MAP
+    ========================================= -->
+
+        <section id="malaria" class="map-view">
+
+            <div class="map-layout">
+
+                <div class="left-panel">
+
+                    <nav class="tabs">
+                        <button data-view="population">
+                            Population
+                        </button>
+
+                        <button data-view="density">
+                            Population density
+                        </button>
+
+                        <button class="active" data-view="malaria">
+                            Malaria prevalence
+                        </button>
+
+                        <button data-view="need">
+                            Registered spaces still to cover
+                        </button>
+                    </nav>
+
+                    <div class="map-notes">
+
+                        <p class="source-note">
+                            Est. parasite prevalence
+                            among children aged 2–10 (PfPR₂₋₁₀), 2025.
+                            Source: Malaria Atlas Proj. Population-weighted by district.
+                        </p>
+
+                        <p class="demo-note">
+                            All programme data in this demonstration is fictional.
+                            Population and malaria figures are estimates derived
+                            from public datasets, not household-level records.
+                        </p>
+
+                    </div>
+
+                </div>
+
+                <div class="map-container">
+                    <div id="malariaMap" class="map"></div>
+                </div>
+
+                <aside class="info-panel">
+
+                    <h2 id="malariaName">District information</h2>
+
+                    <p id="malariaPrompt">
+                        Click a district to see its estimated malaria prevalence.
+                    </p>
+
+                    <div id="malariaDetails" hidden>
+
+                        <p>Region</p>
+                        <div class="info-value" id="malariaRegion"></div>
+
+                        <p>Estimated total population</p>
+                        <div class="info-value" id="malariaPopulation"></div>
+
+                        <p>Estimated prevalence among children aged 2–10</p>
+                        <div class="info-value" id="malariaValue"></div>
+
+                        <div class="info-small">
+                            This district estimate is derived from malaria
+                            prevalence data for children aged 2–10.
+
+                            <br><br>
+
+                            This is a modelled estimate, not a measurement
+                            from individual children. It represents prevalence
+                            among children aged 2–10, not the whole population.
+                        </div>
+
+                    </div>
+
+                </aside>
+
+            </div>
+
+        </section>
+
+        <section id="need" class="map-view">
+
+            <div class="map-layout">
+
+                <div class="left-panel">
+
+                    <nav class="tabs">
+                        <button data-view="population">
+                            Population
+                        </button>
+
+                        <button data-view="density">
+                            Population density
+                        </button>
+
+                        <button data-view="malaria">
+                            Malaria prevalence
+                        </button>
+
+                        <button class="active" data-view="need">
+                            Registered spaces still to cover
+                        </button>
+                    </nav>
+
+                    <div class="map-notes">
+
+                        <p class="source-note">
+                            Sleeping spaces without a net in registered
+                            households. Source: Demo Charity programme records.
+                        </p>
+
+                        <p class="demo-note">
+                            All programme data in this demonstration is fictional.
+                            Population and malaria figures are estimates derived
+                            from public datasets, not household-level records.
+                        </p>
+
+                    </div>
+
+                </div>
+
+                <div class="map-container">
+                    <div id="needMap" class="map"></div>
+                </div>
+
+                <aside class="info-panel">
+                    <h2 id="needName">District information</h2>
+
+                    <p id="needPrompt">
+                        Click a district to see what is still needed.
+                    </p>
+
+                    <div id="needDetails" hidden>
+                        <p>Region</p>
+                        <div class="info-value" id="needRegion"></div>
+
+                        <p>Registered sleeping spaces still to cover</p>
+                        <div class="info-value" id="needValue"></div>
+
+                        <p>Households registered</p>
+                        <div class="info-value" id="needHouseholds"></div>
+                    </div>
+                </aside>
+
+            </div>
+
+        </section>
+
+    </main>
+
+    {% include "_footer.html" %}
+
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+    <script>
+
+        // ========================================
+        // 1. SHARED DATA AND MAP REFERENCES
+        // ========================================
+
+        let districtData = null;
+
+        const maps = {
+            population: null,
+            density: null,
+            malaria: null,
+            need: null
+        };
+
+
+        // ========================================
+        // 2. MAP COLOURS
+        // ========================================
+
+        function getColour(value, metric) {
+
+            if (!Number.isFinite(value)) {
+                return "#bdbdbd";
+            }
+
+            if (metric === "spaces_to_cover") {
+                if (value > 30) return "#d73027";
+                if (value > 20) return "#fc8d59";
+                if (value > 12) return "#fee08b";
+                if (value > 6) return "#a1d76a";
+                return "#238443";
+            }
+
+            if (metric === "population") {
+
+                if (value > 2000000) return "#d73027";
+                if (value > 1000000) return "#fc8d59";
+                if (value > 500000) return "#fee08b";
+                if (value > 250000) return "#a1d76a";
+
+                return "#238443";
+            }
+
+            if (metric === "population_density") {
+
+                if (value > 600) return "#d73027";
+                if (value > 400) return "#fc8d59";
+                if (value > 250) return "#fee08b";
+                if (value > 150) return "#a1d76a";
+
+                return "#238443";
+            }
+
+            if (metric === "prevalence_pct") {
+
+                if (value >= 35) return "#d73027";
+                if (value >= 30) return "#fc8d59";
+                if (value >= 25) return "#fee08b";
+                if (value >= 20) return "#a1d76a";
+
+                return "#238443";
+            }
+        }
+
+
+        // ========================================
+        // 3. FORMATTING HELPERS
+        // ========================================
+
+        function formatNumber(value) {
+
+            if (value === null || value === undefined ||
+                !Number.isFinite(Number(value))) {
+                return "Not available";
+            }
+
+            return Number(value).toLocaleString("en-GB");
+        }
+
+        function formatPercent(value) {
+
+            if (value === null || value === undefined ||
+                !Number.isFinite(Number(value))) {
+                return "Not available";
+            }
+
+            return Number(value).toFixed(1) + "%";
+        }
+
+
+        // ========================================
+        // 4. DISTRICT INFORMATION PANELS
+        // ========================================
+
+        function showDistrict(properties, prefix) {
+
+            if (prefix === "population") {
+
+                document.getElementById("populationName").textContent =
+                    properties.district;
+
+                document.getElementById("populationPrompt").hidden = true;
+                document.getElementById("populationDetails").hidden = false;
+
+                document.getElementById("populationRegion").textContent =
+                    properties.region;
+
+                document.getElementById("populationValue").textContent =
+                    formatNumber(properties.population);
+
+                document.getElementById("populationArea").textContent =
+                    formatNumber(properties.area_km2) + " km²";
+
+                document.getElementById("populationDensity").textContent =
+                    formatNumber(properties.population_density)
+                    + " people per km²";
+            }
+
+            if (prefix === "density") {
+
+                document.getElementById("densityName").textContent =
+                    properties.district;
+
+                document.getElementById("densityPrompt").hidden = true;
+                document.getElementById("densityDetails").hidden = false;
+
+                document.getElementById("densityRegion").textContent =
+                    properties.region;
+
+                document.getElementById("densityValue").textContent =
+                    formatNumber(properties.population_density)
+                    + " people per km²";
+
+                document.getElementById("densityPopulation").textContent =
+                    formatNumber(properties.population);
+
+                document.getElementById("densityArea").textContent =
+                    formatNumber(properties.area_km2) + " km²";
+            }
+
+                  if (prefix === "malaria") {
+
+                document.getElementById("malariaName").textContent =
+                    properties.district;
+
+                document.getElementById("malariaPrompt").hidden = true;
+                document.getElementById("malariaDetails").hidden = false;
+
+                document.getElementById("malariaRegion").textContent =
+                    properties.region;
+
+                document.getElementById("malariaPopulation").textContent =
+                    formatNumber(properties.population);
+
+                document.getElementById("malariaValue").textContent =
+                    formatPercent(properties.prevalence_pct);
+            }
+
+            if (prefix === "need") {
+
+                document.getElementById("needName").textContent =
+                    properties.district;
+
+                document.getElementById("needPrompt").hidden = true;
+                document.getElementById("needDetails").hidden = false;
+
+                document.getElementById("needRegion").textContent =
+                    properties.region;
+
+                // Districts with nobody registered have no figure
+                const registered = Number(properties.households || 0);
+
+                document.getElementById("needValue").textContent =
+                    registered
+                        ? formatNumber(properties.spaces_to_cover)
+                        : "No registrations";
+
+                document.getElementById("needHouseholds").textContent =
+                    formatNumber(registered);
+            }
+        }
+
+        // ========================================
+        // 5. ADD MAP LEGEND
+        // ========================================
+
+        function addLegend(map, metric) {
+
+            const legend = L.control({
+                position: "bottomright"
+            });
+
+            legend.onAdd = function () {
+
+                const div = L.DomUtil.create("div", "legend");
+
+                if (metric === "spaces_to_cover") {
+                    div.innerHTML = `
+                    <strong>Registered spaces still to cover</strong>
+                    <div class="legend-row">
+                        <span class="swatch" style="background:#238443"></span>
+                        0–6
+                    </div>
+                    <div class="legend-row">
+                        <span class="swatch" style="background:#a1d76a"></span>
+                        7–12
+                    </div>
+                    <div class="legend-row">
+                        <span class="swatch" style="background:#fee08b"></span>
+                        13–20
+                    </div>
+                    <div class="legend-row">
+                        <span class="swatch" style="background:#fc8d59"></span>
+                        21–30
+                    </div>
+                    <div class="legend-row">
+                        <span class="swatch" style="background:#d73027"></span>
+                        Over 30
+                    </div>
+                    <div class="legend-row">
+                        <span class="swatch" style="background:#bdbdbd"></span>
+                        No registrations
+                    </div>
+                `;
+                } else if (metric === "population") {
+
+                    div.innerHTML = `
+                    <strong>Estimated population</strong>
+
+                    <div class="legend-row">
+                        <span class="swatch" style="background:#238443"></span>
+                        Under 250,000
+                    </div>
+
+                    <div class="legend-row">
+                        <span class="swatch" style="background:#a1d76a"></span>
+                        250,000–500,000
+                    </div>
+
+                    <div class="legend-row">
+                        <span class="swatch" style="background:#fee08b"></span>
+                        500,001–1 million
+                    </div>
+
+                    <div class="legend-row">
+                        <span class="swatch" style="background:#fc8d59"></span>
+                        1–2 million
+                    </div>
+
+                    <div class="legend-row">
+                        <span class="swatch" style="background:#d73027"></span>
+                        Over 2 million
+                    </div>
+                `;
+
+                } else if (metric === "population_density") {
+
+                    div.innerHTML = `
+                    <strong>People per km²</strong>
+
+                    <div class="legend-row">
+                        <span class="swatch" style="background:#238443"></span>
+                        Up to 150
+                    </div>
+
+                    <div class="legend-row">
+                        <span class="swatch" style="background:#a1d76a"></span>
+                        151–250
+                    </div>
+
+                    <div class="legend-row">
+                        <span class="swatch" style="background:#fee08b"></span>
+                        251–400
+                    </div>
+
+                    <div class="legend-row">
+                        <span class="swatch" style="background:#fc8d59"></span>
+                        401–600
+                    </div>
+
+                    <div class="legend-row">
+                        <span class="swatch" style="background:#d73027"></span>
+                        Over 600
+                    </div>
+                `;
+
+                } else {
+
+                    div.innerHTML = `
+                    <strong>Estimated prevalence</strong>
+
+                    <div class="legend-row">
+                        <span class="swatch" style="background:#238443"></span>
+                        Under 20%
+                    </div>
+
+                    <div class="legend-row">
+                        <span class="swatch" style="background:#a1d76a"></span>
+                        20%–under 25%
+                    </div>
+
+                    <div class="legend-row">
+                        <span class="swatch" style="background:#fee08b"></span>
+                        25%–under 30%
+                    </div>
+
+                    <div class="legend-row">
+                        <span class="swatch" style="background:#fc8d59"></span>
+                        30%–under 35%
+                    </div>
+
+                    <div class="legend-row">
+                        <span class="swatch" style="background:#d73027"></span>
+                        35% and above
+                    </div>
+                `;
+                }
+
+                return div;
+            };
+
+            legend.addTo(map);
+        }
+
+
+        // ========================================
+        // 6. CREATE A MAP
+        // ========================================
+
+        function narrowScreen() {
+            return window.matchMedia("(max-width: 650px)").matches;
+        }
+
+        function fitOptions() {
+            return narrowScreen()
+                ? { paddingTopLeft: [4, 4], paddingBottomRight: [118, 4] }
+                : { padding: [4, 4] };
+        }
+
+        function createMap(elementId, metric, prefix) {
+
+            // On phones and tablets the map stays still, so that swiping
+            // over it scrolls the page. Tapping a district still works.
+            const touch = window.matchMedia("(pointer: coarse)").matches;
+
+            const map = L.map(elementId, {
+                zoomControl: !touch,
+                dragging: !touch,
+                touchZoom: !touch,
+                doubleClickZoom: !touch,
+                boxZoom: !touch,
+                zoomSnap: 0.1,
+                scrollWheelZoom: false,
+                maxBoundsViscosity: 1.0
+            });
+
+            // Keep track of the currently selected district
+            let selectedDistrictLayer = null;
+
+            const layer = L.geoJSON(districtData, {
+
+                style: function (feature) {
+
+                    const value = Number(feature.properties[metric]);
+
+                    return {
+                        fillColor: getColour(value, metric),
+                        weight: 1.2,
+                        color: "#555",
+                        fillOpacity: 0.8
+                    };
+                },
+
+                onEachFeature: function (feature, district) {
+
+                    district.bindTooltip(
+                        feature.properties.district,
+                        { sticky: true }
+                    );
+
+                    district.on({
+
+                        // Select and highlight the actual district polygon
+                        click: function () {
+
+                            showDistrict(feature.properties, prefix);
+
+                            // Restore all districts to their original styles
+                            layer.eachLayer(function (otherDistrict) {
+                                layer.resetStyle(otherDistrict);
+                            });
+
+                            // Remember the selected district
+                            selectedDistrictLayer = district;
+
+                            // Highlight the selected polygon only
+                            district.setStyle({
+                                weight: 4,
+                                color: "#222",
+                                fillOpacity: 1
+                            });
+
+                            district.bringToFront();
+                        },
+
+                        // Temporarily highlight districts on hover
+                        mouseover: function () {
+
+                            district.setStyle({
+                                weight: 3,
+                                color: "#222",
+                                fillOpacity: 1
+                            });
+                        },
+
+                        // Restore original style, keeping the selected
+                        // district highlighted if the mouse leaves it
+                        mouseout: function () {
+
+                            layer.resetStyle(district);
+
+                            if (district === selectedDistrictLayer) {
+
+                                district.setStyle({
+                                    weight: 4,
+                                    color: "#222",
+                                    fillOpacity: 1
+                                });
+                            }
+                        }
+                    });
+                }
+
+            }).addTo(map);
+
+            const bounds = layer.getBounds();
+
+            map.fitBounds(bounds, fitOptions());
+
+            map.setMaxBounds(bounds.pad(narrowScreen() ? 0.8 : 0.12));
+
+            map.addDistrictBounds = bounds;
+
+            addLegend(map, metric);
+
+            return map;
+        }
+
+
+        // ========================================
+        // 7. INITIALISE A MAP WHEN NEEDED
+        // ========================================
+
+        function openMap(view) {
+
+            if (!maps[view]) {
+
+                if (view === "population") {
+                    maps.population = createMap(
+                        "populationMap",
+                        "population",
+                        "population"
+                    );
+                }
+
+                if (view === "density") {
+                    maps.density = createMap(
+                        "densityMap",
+                        "population_density",
+                        "density"
+                    );
+                }
+
+                if (view === "need") {
+                    maps.need = createMap(
+                        "needMap",
+                        "spaces_to_cover",
+                        "need"
+                    );
+                }
+
+                if (view === "malaria") {
+                    maps.malaria = createMap(
+                        "malariaMap",
+                        "prevalence_pct",
+                        "malaria"
+                    );
+                }
+            }
+
+            setTimeout(() => {
+
+                maps[view].invalidateSize();
+
+                maps[view].fitBounds(
+                    maps[view].addDistrictBounds,
+                    fitOptions()
+                );
+
+            }, 150);
+        }
+
+
+        // ========================================
+        // 8. LOAD DISTRICT DATA ONCE
+        // ========================================
+
+        fetch("/api/malawi/districts")
+
+            .then(response => {
+
+                if (!response.ok) {
+                    throw new Error("Could not load district data");
+                }
+
+                return response.json();
+            })
+
+            .then(data => {
+
+                districtData = data;
+
+                openMap("population");
+
+            })
+
+            .catch(error => {
+
+                console.error(error);
+
+                document.getElementById("populationPrompt").textContent =
+                    "Could not load the Malawi district data. "
+                    + "Please check the Flask terminal.";
+            });
+
+
+        // ========================================
+        // 9. SWITCH BETWEEN TABS
+        // ========================================
+
+        document.querySelectorAll(".tabs button").forEach(button => {
+
+            button.addEventListener("click", function () {
+
+                const selectedView = this.dataset.view;
+
+                document.querySelectorAll(".tabs button").forEach(tab => {
+
+                    tab.classList.toggle(
+                        "active",
+                        tab.dataset.view === selectedView
+                    );
+                });
+
+                document.querySelectorAll(".map-view").forEach(view => {
+                    view.classList.remove("active");
+                });
+
+                document.getElementById(selectedView).classList.add("active");
+
+                if (districtData) {
+                    openMap(selectedView);
+                }
+            });
+        });
+
+
+        // ========================================
+        // 10. ADJUST MAPS WHEN BROWSER IS RESIZED
+        // ========================================
+
+        window.addEventListener("resize", function () {
+
+            Object.values(maps).forEach(map => {
+
+                if (map) {
+
+                    map.invalidateSize();
+
+                    map.fitBounds(
+                        map.addDistrictBounds,
+                        fitOptions()
+                    );
+                }
+            });
+        });
+
+    </script>
+
+</body>
+
+</html>

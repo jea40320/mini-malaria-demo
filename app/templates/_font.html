@@ -1,0 +1,7 @@
+{# To try another font, change the name on the next line, save and refresh.
+   Good ones: Inter, Source Sans 3, Nunito Sans, Open Sans, Figtree, IBM Plex Sans #}
+{% set app_font = "IBM Plex Sans" %}
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family={{ app_font|replace(' ', '+') }}:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>:root { --app-font: '{{ app_font }}', Arial, sans-serif; }</style>

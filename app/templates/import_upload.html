@@ -1,0 +1,260 @@
+{% extends "base.html" %}
+
+{% block title %}Import Partner Data | Demo Charity Data Hub{% endblock %}
+
+{% block content %}
+
+<style>
+    .import-page .upload-card { max-width: none; padding: 11px 20px; margin: 0 0 9px; }
+    .import-page .upload-card h2 { margin: 0 0 3px; font-size: 17px; }
+    .import-page .upload-card p { margin: 0 0 3px; font-size: 14px; line-height: 1.45; }
+    .import-page .split { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px 28px; }
+    .import-page .split > div:first-child { flex: 1 1 420px; }
+    .import-page label { margin-bottom: 3px; }
+    .import-page .downloads { display: flex; flex-direction: column; gap: 6px; font-size: 14px; }
+    .import-page summary { cursor: pointer; font-size: 14px; }
+    .import-page .upload-row { display: flex; flex-wrap: wrap; gap: 10px 20px; align-items: flex-start; }
+    .import-page .upload-row .form-group { margin: 0; }
+    .import-page .type-group { flex: 0 1 230px; }
+    .import-page #household-upload { flex: 1 1 480px; display: flex; flex-wrap: wrap; gap: 10px 20px; align-items: flex-start; }
+    .import-page #household-upload .form-group { flex: 1 1 280px; }
+    .import-page #household-upload button { margin-top: 23px; }
+    .import-page #out-of-scope-message { flex: 1 1 380px; margin: 0; }
+    .import-page [hidden] { display: none !important; }
+    .import-page select, .import-page .file-input { box-sizing: border-box; width: 100%; height: 38px; padding: 6px 10px; }
+    .import-page .help-text { margin: 4px 0 0; font-size: 12px; }
+    .import-page button { padding: 8px 18px; }
+    .import-page .info-message { margin: 0; padding: 8px 16px; font-size: 13px; }
+
+    @media (max-width: 600px) {
+        .import-page .upload-card { padding: 15px; }
+        .import-page .split > div:first-child { flex-basis: 100%; }
+        .import-page .type-group,
+        .import-page #household-upload,
+        .import-page #household-upload .form-group,
+        .import-page #out-of-scope-message { flex: 1 1 100%; }
+        .import-page #household-upload button { margin-top: 0; }
+    }
+</style>
+
+<div class="import-page">
+
+<div class="page-heading">
+    <h1>Import Partner Data</h1>
+    <p>
+        Bring programme data from fieldworkers and partner
+        organisations into the Demo Charity Data Hub using this flexible import tool.
+    </p>
+</div>
+
+
+{% if errors %}
+<div class="error-message">
+    <strong>Please check the following:</strong>
+    <ul>
+        {% for error in errors %}
+        <li>{{ error }}</li>
+        {% endfor %}
+    </ul>
+</div>
+{% endif %}
+
+
+<div class="upload-card">
+
+    <h2>Partner file format</h2>
+
+    <div class="split">
+        <div>
+            <p>
+                Here are the links to the import file specs.
+            </p>
+            <p>
+                <strong></strong>
+                However, other formats are acceptable.
+                Provided that the file uploaded is a csv, the import tool will try to map
+                the fields it needs to the incoming ones and will display the results for you to check.
+
+            </p>
+        </div>
+        <div class="downloads">
+            <a href="{{ url_for('import_spec', kind='template') }}">Download blank template (CSV)</a>
+            <a href="{{ url_for('import_spec', kind='notes') }}">Download format notes (CSV)</a>
+        </div>
+    </div>
+
+    <details>
+        <summary>Show columns and formats</summary>
+        <div style="overflow-x: auto;">
+            <table style="width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 10px;">
+                <tr><th align="left">Column</th><th align="left">Needed</th><th align="left">Format</th></tr>
+                {% for column, needed, format, example in partner_spec %}
+                    <tr style="border-top: 1px solid #e2e8e5; vertical-align: top;">
+                        <td style="padding: 5px 10px 5px 0;">{{ column }}</td>
+                        <td style="padding: 5px 10px 5px 0;">{{ needed }}</td>
+                        <td style="padding: 5px 0;">{{ format }}</td>
+                    </tr>
+                {% endfor %}
+            </table>
+        </div>
+    </details>
+
+</div>
+
+
+<div class="upload-card">
+
+    <h2>Choose the type of data file</h2>
+
+    <form
+        action="{{ url_for('import_preview') }}"
+        method="POST"
+        enctype="multipart/form-data"
+        class="upload-row"
+    >
+
+        <div class="form-group type-group">
+            <label for="file_type">Type of data</label>
+
+            <select id="file_type" name="file_type" required>
+                <option value="household_registration">Household registration</option>
+                <option value="net_distribution">Net distribution</option>
+                <option value="follow_up_visit">Follow-up visit</option>
+            </select>
+        </div>
+
+
+        <!-- HOUSEHOLD REGISTRATION UPLOAD -->
+
+        <div id="household-upload">
+
+            <div class="form-group">
+                <label for="csv_file">Household registration CSV file</label>
+
+                <input
+                    class="file-input"
+                    type="file"
+                    id="csv_file"
+                    name="csv_file"
+                    accept=".csv,text/csv"
+                    required
+                >
+
+                <p class="help-text">CSV files only. Maximum file size: 10 MB.</p>
+            </div>
+
+            <button type="submit">Preview import</button>
+
+        </div>
+
+
+        <!-- OTHER IMPORT TYPES -->
+
+        <div id="out-of-scope-message" class="info-message" hidden>
+
+            <strong>Import type not yet available.</strong>
+
+            <span id="out-of-scope-text">
+                This import type is outside the scope of the
+                current demonstration.
+            </span>
+
+            Household registration is currently the only supported
+            CSV import.
+
+        </div>
+
+    </form>
+
+</div>
+
+
+<div class="upload-card">
+
+    <div class="split">
+        <div>
+            <h2>Sample import file</h2>
+            <p>
+                You can make up your own CSV in any layout, as messy as you like,
+                and upload it above (made-up details only), or alternatively here's a sample file, with odd headings, misspelt places, mixed dates and
+                a couple of errors to fix. There are three samples, and each can be imported once.
+            </p>
+        </div>
+        {% if samples_left is defined and samples_left == 0 %}
+            <p>
+                All three samples have been imported.<br>
+                <a href="{{ url_for('home') }}#reset">Reset the demo data</a> to use them again.
+            </p>
+        {% else %}
+            <form action="{{ url_for('import_sample') }}" method="POST">
+                <button type="submit">Try it with a sample file</button>
+            </form>
+        {% endif %}
+    </div>
+
+</div>
+
+
+<div class="info-message">
+    <strong></strong>Please don't upload information
+    about real people. <strong></strong> On the next screen you can check how
+    your column headings have been matched, then review the records before
+    anything is imported.
+</div>
+
+</div>
+
+
+<script>
+
+    const fileTypeSelect = document.getElementById("file_type");
+    const householdUpload = document.getElementById("household-upload");
+    const outOfScopeMessage = document.getElementById("out-of-scope-message");
+    const csvFile = document.getElementById("csv_file");
+    const outOfScopeText = document.getElementById("out-of-scope-text");
+
+    function updateImportForm() {
+
+        const selectedType = fileTypeSelect.value;
+
+        if (selectedType === "household_registration") {
+
+            householdUpload.hidden = false;
+            outOfScopeMessage.hidden = true;
+
+            csvFile.disabled = false;
+            csvFile.required = true;
+
+        } else {
+
+            householdUpload.hidden = true;
+            outOfScopeMessage.hidden = false;
+
+            csvFile.disabled = true;
+            csvFile.required = false;
+
+            if (selectedType === "net_distribution") {
+                outOfScopeText.textContent =
+                    "Net distribution CSV imports are outside the scope " +
+                    "of this demonstration. Fictional distribution " +
+                    "records will be used to demonstrate reporting.";
+            }
+
+            if (selectedType === "follow_up_visit") {
+                outOfScopeText.textContent =
+                    "Follow-up visit CSV imports are outside the scope " +
+                    "of this demonstration. Fictional follow-up records " +
+                    "will be used to demonstrate reporting.";
+            }
+
+        }
+
+    }
+
+    fileTypeSelect.addEventListener("change", updateImportForm);
+
+    updateImportForm();
+
+</script>
+
+{% endblock %}

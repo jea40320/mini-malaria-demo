@@ -1,0 +1,174 @@
+
+{% extends "base.html" %}
+
+{% block title %}Preview Household Import | Demo Charity Data Hub{% endblock %}
+
+{% block content %}
+
+<style>
+    /* Compact, so the field mapping starts on the first screen */
+    .preview-card { padding: 14px 20px; }
+    .preview-card h2 { margin: 12px 0 4px; font-size: 15px; color: #263445; }
+    .preview-card p { margin: 0 0 8px; font-size: 13px; line-height: 1.45; }
+    .file-line { display: flex; flex-wrap: wrap; gap: 4px 22px; }
+    .mapping-table { margin-top: 0; font-size: 13px; }
+    .mapping-table th, .mapping-table td { padding: 5px 10px; }
+    .mapping-select { min-height: 32px; padding: 4px 8px; font-size: 13px; }
+    .warning-message { margin-bottom: 10px; padding: 8px 14px; font-size: 13px; }
+</style>
+
+<div class="page-top">
+    <h1>Preview Household Import</h1>
+    <p>Match the columns in your file to our fields.</p>
+</div>
+
+{% if error %}
+<div class="error-message">
+    {{ error }}
+</div>
+{% endif %}
+
+{% if preview.issues %}
+<div class="warning-message">
+    <strong>Please check the following:</strong>
+    <ul>
+        {% for issue in preview.issues %}
+        <li>{{ issue }}</li>
+        {% endfor %}
+    </ul>
+</div>
+{% endif %}
+
+<div class="preview-card">
+
+    <p class="file-line">
+        <span><strong>File:</strong> {{ filename }}</span>
+        <span><strong>{{ preview.record_count }}</strong> household records</span>
+        <span><strong>{{ preview.headers|length }}</strong> columns</span>
+        <span>Import type CSVIMPORT_HH</span>
+    </p>
+
+    <p class="help-text">
+        The original filename is kept, and an import reference is
+        created when the import is confirmed.
+    </p>
+
+    <form action="{{ url_for('import_confirm') }}" method="POST">
+
+        <input type="hidden" name="upload_id" value="{{ upload_id }}">
+        <input type="hidden" name="filename" value="{{ filename }}">
+
+        <h2>Field mapping</h2>
+
+        <p>
+            Select the incoming CSV column that corresponds to each
+            field in our database. Suggested matches have been
+            selected automatically.
+        </p>
+
+        <table class="mapping-table">
+
+            <thead>
+                <tr>
+                    <th>Our standard field</th>
+                    <th>Incoming CSV column</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for mapping in preview.mapping_fields %}
+
+                <tr>
+                    <td>
+                        <strong>{{ mapping.label }}</strong>
+
+                        {% if mapping.required %}
+                        <span class="mapping-status unmapped">
+                            Required
+                        </span>
+                        {% else %}
+                        <span class="help-text">Optional</span>
+                        {% endif %}
+                    </td>
+
+                    <td>
+                        <select
+                            name="mapping_{{ mapping.standard }}"
+                            class="mapping-select"
+                        >
+
+                            <option value="">
+                                — Not present in file —
+                            </option>
+
+                            {% for header in preview.headers %}
+
+                            <option
+                                value="{{ header }}"
+                                {% if mapping.incoming == header %}
+                                selected
+                                {% endif %}
+                            >
+                                {{ header }}
+                            </option>
+
+                            {% endfor %}
+
+                        </select>
+                    </td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+        {% if preview.unmapped_headers %}
+
+        <div class="warning-message">
+            <strong>Other CSV columns</strong>
+            <p>
+                These columns are not currently assigned to a
+                standard field. They will still be preserved
+                in the original incoming data.
+            </p>
+
+            <ul>
+                {% for header in preview.unmapped_headers %}
+                <li>{{ header }}</li>
+                {% endfor %}
+            </ul>
+        </div>
+
+        {% endif %}
+
+        <h2>Next step</h2>
+
+        <p>
+            No records will be imported yet. The next screen will
+            show every household record for review, including
+            automatic adjustments and any corrections required.
+        </p>
+
+        <div class="action-buttons">
+
+            <button type="submit">
+                Confirm Mappings &amp; Review Records
+            </button>
+
+            <a
+                href="{{ url_for('import_data') }}"
+                class="button-secondary"
+            >
+                Cancel
+            </a>
+
+        </div>
+
+    </form>
+
+</div>
+
+{% endblock %}

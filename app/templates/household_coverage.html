@@ -1,0 +1,1069 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+
+<style>
+    .coverage-page {
+        max-width: 1500px;
+        margin: 0 auto;
+        padding: 10px 0 40px;
+        color: #263445;
+    }
+
+    .coverage-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 20px;
+        margin-bottom: 24px;
+    }
+
+    .coverage-header h1 {
+        margin: 0 0 7px;
+        font-size: 28px;
+        font-weight: 700;
+    }
+
+    .coverage-header p {
+        margin: 0;
+        color: #718096;
+        font-size: 14px;
+    }
+
+
+    .section-heading {
+        margin: 30px 0 14px;
+        font-size: 18px;
+        font-weight: 700;
+        color: #263445;
+    }
+
+    .section-subtitle {
+        color: #718096;
+        font-size: 13px;
+        margin: -7px 0 15px;
+    }
+
+    .summary-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 15px;
+    }
+
+    .summary-card {
+        background: #fff;
+        border: 1px solid #e4eaf0;
+        border-radius: 12px;
+        padding: 19px;
+        box-shadow: 0 2px 8px rgba(25, 45, 65, 0.035);
+    }
+
+    .summary-label {
+        color: #718096;
+        font-size: 12px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: .045em;
+    }
+
+    .summary-value {
+        font-size: 29px;
+        font-weight: 750;
+        margin-top: 7px;
+        color: #263445;
+        line-height: 1.2;
+    }
+
+    .summary-note {
+        color: #8a97a6;
+        font-size: 12px;
+        margin-top: 5px;
+    }
+
+    .card-row {
+        display: flex;
+        justify-content: space-between;
+        gap: 10px;
+        margin-top: 9px;
+        font-size: 14px;
+    }
+
+    .progress-track {
+        height: 9px;
+        background: #edf1f4;
+        border-radius: 20px;
+        overflow: hidden;
+        margin-top: 12px;
+    }
+
+    .progress-fill {
+        height: 100%;
+        background: #329b79;
+        border-radius: 20px;
+    }
+
+    .chart-card {
+        background: #fff;
+        border: 1px solid #e4eaf0;
+        border-radius: 12px;
+        padding: 20px;
+        box-shadow: 0 2px 8px rgba(25, 45, 65, 0.035);
+        min-width: 0;
+    }
+
+    .chart-card h3 {
+        margin: 0 0 5px;
+        font-size: 15px;
+        font-weight: 700;
+        color: #263445;
+    }
+
+    .chart-description {
+        color: #8491a0;
+        font-size: 12px;
+        margin-bottom: 15px;
+    }
+
+    .district-chart-wrap {
+        height: 760px;
+        position: relative;
+    }
+
+    .chart-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 15px;
+        margin-top: 15px;
+    }
+
+    .compact-chart-wrap {
+        height: 260px;
+        position: relative;
+    }
+
+    .scatter-chart-wrap {
+        height: 390px;
+        position: relative;
+    }
+
+    .activity-chart-wrap {
+        height: 310px;
+        position: relative;
+    }
+
+    .context-note {
+        background: #f3f7f6;
+        border-left: 4px solid #329b79;
+        border-radius: 7px;
+        padding: 13px 16px;
+        color: #52665f;
+        font-size: 13px;
+        line-height: 1.55;
+        margin-top: 15px;
+    }
+
+    .village-card {
+        background: #fff;
+        border: 1px solid #e4eaf0;
+        border-radius: 12px;
+        padding: 20px;
+        margin-top: 15px;
+    }
+
+    .village-toolbar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 15px;
+        margin-bottom: 15px;
+    }
+
+    .village-search {
+        width: 280px;
+        max-width: 100%;
+        border: 1px solid #dce3e9;
+        border-radius: 7px;
+        padding: 9px 12px;
+        font-size: 13px;
+    }
+
+    .table-scroll {
+        overflow-x: auto;
+    }
+
+    .village-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 13px;
+    }
+
+    .village-table th {
+        background: #f5f7f9;
+        color: #64748b;
+        text-align: left;
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: .035em;
+        padding: 11px 12px;
+        white-space: nowrap;
+    }
+
+    .village-table td {
+        padding: 11px 12px;
+        border-bottom: 1px solid #edf0f3;
+        color: #3c4a59;
+    }
+
+    .village-table tbody tr:hover {
+        background: #f8fafb;
+    }
+
+    .number-cell {
+        text-align: right;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .disclaimer {
+        text-align: center;
+        color: #8a97a6;
+        font-size: 11px;
+        margin-top: 25px;
+    }
+
+    .empty-message {
+        color: #8491a0;
+        text-align: center;
+        padding: 25px;
+        font-size: 13px;
+    }
+
+    @media (max-width: 1000px) {
+        .summary-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    @media (max-width: 700px) {
+        .coverage-header {
+            flex-direction: column;
+        }
+
+        .chart-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .district-chart-wrap {
+            height: 700px;
+        }
+
+        .summary-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .summary-card {
+            padding: 14px;
+        }
+
+        .summary-value {
+            font-size: 24px;
+        }
+
+        .village-toolbar {
+            align-items: flex-start;
+            flex-direction: column;
+        }
+
+        .village-search {
+            width: 100%;
+        }
+    }
+    .shade-key {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 7px;
+        font-size: 12px;
+        color: #718096;
+        margin-bottom: 8px;
+    }
+
+    .shade-ramp {
+        width: 130px;
+        height: 10px;
+        border-radius: 5px;
+        background: linear-gradient(to right, #d73027, #fee08b, #238443);
+    }
+
+    .village-card .table-scroll {
+        max-height: 480px;
+        overflow: auto;
+    }
+
+    .village-table thead th {
+        position: sticky;
+        top: 0;
+    }
+    @media (max-width: 600px) {
+        .village-table thead { display: none; }
+        .village-table, .village-table tbody, .village-table tr { display: block; width: 100%; }
+        .village-table tr { padding: 9px 0; border-bottom: 2px solid #dce5e7; }
+        .village-table td { display: flex; justify-content: space-between; gap: 12px; padding: 2px 6px; border: 0; text-align: right; }
+        .village-table td::before { content: attr(data-label); color: #718096; text-align: left; }
+    }
+    .view-toggle {
+        display: flex;
+        justify-content: flex-end;
+        gap: 6px;
+        margin-bottom: 8px;
+    }
+
+    .view-toggle button {
+        padding: 6px 12px;
+        border: 1px solid #b9c4ca;
+        border-radius: 6px;
+        background: white;
+        color: #263f50;
+        font: inherit;
+        font-size: 13px;
+        cursor: pointer;
+    }
+
+    .view-toggle button.active {
+        background: #263f50;
+        color: white;
+    }
+</style>
+
+<style>
+    /* Same compact heading and cards on all the report pages */
+    .coverage-page { padding-top: 0; }
+    .summary-card { padding: 12px 16px; }
+    .summary-value { margin-top: 3px; }
+    .summary-note { margin-top: 3px; line-height: 1.4; }
+    .card-row { margin-top: 3px; font-size: 13px; }
+    .progress-track { margin-top: 7px; }
+    .section-heading { margin-top: 20px; }
+</style>
+
+<div class="coverage-page">
+
+    <div class="page-top">
+        <div>
+            <h1>Household &amp; Net Coverage</h1>
+            <p>Summary of fictional household records in the demonstration database</p>
+        </div>
+    </div>
+
+    <!-- ============================================ -->
+    <!-- DEMO CHARITY SUMMARY -->
+    <!-- ============================================ -->
+
+    <div class="summary-grid">
+
+        <div class="summary-card">
+            <div class="summary-label">Households</div>
+            <div class="card-row">
+                <span>Registered</span>
+                <strong>{{ "{:,}".format(totals.households) }}</strong>
+            </div>
+            <div class="card-row">
+                <span>Received nets</span>
+                <strong>{{ "{:,}".format(totals.households_reached) }}</strong>
+            </div>
+            <div class="card-row">
+                <span>Already covered</span>
+                <strong>{{ "{:,}".format(totals.households_covered) }}</strong>
+            </div>
+            <div class="card-row">
+                <span>Still to reach</span>
+                <strong>{{ "{:,}".format(totals.households - totals.households_reached - totals.households_covered) }}</strong>
+            </div>
+            <div class="summary-value">{{ households_reached_pct }}%</div>
+            <div class="progress-track">
+                <div class="progress-fill" style="width: {{ households_reached_pct }}%"></div>
+            </div>
+            <div class="summary-note">% = received nets, or already had one for every sleeping space</div>
+        </div>
+
+        <div class="summary-card">
+            <div class="summary-label">Sleeping spaces</div>
+            <div class="card-row">
+                <span>Registered</span>
+                <strong>{{ "{:,}".format(totals.sleeping_spaces) }}</strong>
+            </div>
+            <div class="card-row">
+                <span>Reached</span>
+                <strong>{{ "{:,}".format(totals.spaces_covered) }}</strong>
+            </div>
+            <div class="card-row">
+                <span>Still to reach</span>
+                <strong>{{ "{:,}".format(totals.sleeping_spaces - totals.spaces_covered) }}</strong>
+            </div>
+            <div class="summary-value">{{ spaces_covered_pct }}%</div>
+            <div class="progress-track">
+                <div class="progress-fill" style="width: {{ spaces_covered_pct }}%"></div>
+            </div>
+            <div class="summary-note">Reached = covered by an existing or distributed net</div>
+        </div>
+
+        <div class="summary-card">
+            <div class="summary-label">People (estimated)</div>
+            <div class="card-row">
+                <span>Registered</span>
+                <strong>{{ "{:,}".format(totals.people) }}</strong>
+            </div>
+            <div class="card-row">
+                <span>Reached</span>
+                <strong>{{ "{:,}".format(totals.people_with_access) }}</strong>
+            </div>
+            <div class="card-row">
+                <span>Still to reach</span>
+                <strong>{{ "{:,}".format(totals.people - totals.people_with_access) }}</strong>
+            </div>
+            <div class="summary-value">{{ people_access_pct }}%</div>
+            <div class="progress-track">
+                <div class="progress-fill" style="width: {{ people_access_pct }}%"></div>
+            </div>
+            <div class="summary-note">Reached = each household's members shared evenly across its sleeping spaces, counting those in covered spaces</div>
+        </div>
+
+    </div>
+
+    <!-- ============================================ -->
+    <!-- ACTIVITY OVER TIME -->
+    <!-- ============================================ -->
+
+    <h2 class="section-heading">Programme activity over time</h2>
+
+    <p class="section-subtitle">
+        Monthly activity recorded in the demonstration database
+    </p>
+
+    <div class="chart-card">
+
+        <h3>Registrations and distributions</h3>
+
+        <div class="chart-description">
+            Monthly household registrations and distribution events
+        </div>
+
+        <div class="activity-chart-wrap">
+            <canvas id="activityChart"></canvas>
+        </div>
+
+    </div>
+
+    <!-- ============================================ -->
+    <!-- MALAWI DISTRICT CONTEXT -->
+    <!-- ============================================ -->
+
+    <h2 class="section-heading">Malawi district context</h2>
+
+    <p class="section-subtitle">
+        External GIS reference data – population density and estimated malaria prevalence
+    </p>
+
+    <div class="chart-card">
+
+        <h3>Population density and malaria prevalence</h3>
+
+        <div class="chart-description">
+            Each bubble represents a district. Larger bubbles indicate
+            larger district populations. Greener bubbles mean a higher
+            share of registered households has been reached (received nets
+            or already covered). Grey means no registrations yet.
+        </div>
+
+        <div class="shade-key">
+            Share of registered households reached:
+            <span id="shadeMin"></span>
+            <span class="shade-ramp"></span>
+            <span id="shadeMax"></span>
+        </div>
+
+        <div class="scatter-chart-wrap">
+            <canvas id="prevalenceChart"></canvas>
+        </div>
+
+        <div class="context-note">
+            Malaria prevalence figures are estimates from the supplied
+            GIS reference dataset. These figures are
+            contextual information, not measurements collected by
+            Demo Charity.
+        </div>
+
+    </div>
+
+    <!-- ============================================ -->
+    <!-- DISTRICT ACTIVITY -->
+    <!-- ============================================ -->
+
+    <h2 class="section-heading">Sleeping spaces and households by district</h2>
+
+    <p class="section-subtitle">
+        Actual Demo Charity demonstration records – not population coverage
+    </p>
+
+    <div class="chart-card">
+
+        <h3>Registered and reached so far</h3>
+
+        <div class="chart-description">
+            Full bar = registered. Darker left-hand part = reached. Numbers view: most sleeping spaces still to reach at the top. % view: lowest share reached at the top.
+        </div>
+
+        {% if districts %}
+        <div class="view-toggle">
+            <button type="button" data-view="numbers" class="active">Numbers</button>
+            <button type="button" data-view="percent">% reached</button>
+        </div>
+        <div class="district-chart-wrap">
+            <canvas id="districtChart"></canvas>
+        </div>
+        {% if empty_districts %}
+        <div class="chart-description" style="margin: 12px 0 0;">
+            No registrations yet: {{ empty_districts | join(", ") }}.
+        </div>
+        {% endif %}
+        {% else %}
+        <div class="empty-message">
+            No district registration data available.
+        </div>
+        {% endif %}
+
+    </div>
+
+    <!-- ============================================ -->
+    <!-- VILLAGE BREAKDOWN -->
+    <!-- ============================================ -->
+
+    <h2 class="section-heading">Village breakdown</h2>
+
+    <p class="section-subtitle">
+        Household registration and net information by village
+    </p>
+
+    <div class="village-card">
+
+        <div class="village-toolbar">
+
+            <div>
+                <strong>Village records</strong>
+                <div class="chart-description" style="margin: 4px 0 0;">
+                    Most spaces still to cover first. Search by village or district.
+                </div>
+            </div>
+
+            <input
+                type="search"
+                id="villageSearch"
+                class="village-search"
+                placeholder="Search villages or districts..."
+            >
+
+        </div>
+
+        <div class="table-scroll">
+
+            <table class="village-table" id="villageTable">
+
+                <thead>
+                    <tr>
+                        <th>District</th>
+                        <th>Village</th>
+                        <th class="number-cell">Households</th>
+                        <th class="number-cell">People</th>
+                        <th class="number-cell">Sleeping spaces</th>
+                        <th class="number-cell">Existing nets</th>
+                        <th class="number-cell">Nets distributed</th>
+                        <th class="number-cell">Spaces to cover</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for village in villages %}
+
+                    <tr>
+                        <td data-label="District">{{ village.district_name }}</td>
+                        <td data-label="Village">{{ village.village_name }}</td>
+                        <td data-label="Households" class="number-cell">
+                            {{ "{:,}".format(village.households) }}
+                        </td>
+                        <td data-label="People" class="number-cell">
+                            {{ "{:,}".format(village.people) }}
+                        </td>
+                        <td data-label="Sleeping spaces" class="number-cell">
+                            {{ "{:,}".format(village.sleeping_spaces) }}
+                        </td>
+                        <td data-label="Existing nets" class="number-cell">
+                            {{ "{:,}".format(village.existing_nets) }}
+                        </td>
+                        <td data-label="Nets distributed" class="number-cell">
+                            {{ "{:,}".format(village.nets_distributed) }}
+                        </td>
+                        <td data-label="Spaces to cover" class="number-cell">
+                            <strong>{{ "{:,}".format(village.spaces_to_cover) }}</strong>
+                        </td>
+                    </tr>
+
+                    {% else %}
+
+                    <tr>
+                        <td colspan="8" class="empty-message">
+                            No village records available.
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+    <div class="disclaimer">
+        All household records, names and locations are fictional and
+        provided for demonstration purposes only.
+        Malawi population and malaria prevalence figures are external
+        district-level GIS reference data.
+    </div>
+
+</div>
+
+<!-- Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+
+<script>
+
+const dashboardData = {{ chart_data | tojson }};
+
+Chart.defaults.font.family =
+    getComputedStyle(document.documentElement).getPropertyValue("--app-font");
+
+Chart.defaults.color = "#718096";
+
+Chart.defaults.plugins.legend.labels.usePointStyle = true;
+
+const numberFormat = new Intl.NumberFormat("en-GB");
+
+function formatNumber(value) {
+    return numberFormat.format(value);
+}
+
+// ================================================
+// DISTRICT REGISTRATION CHART
+// ================================================
+
+const districtCanvas = document.getElementById("districtChart");
+
+if (districtCanvas && dashboardData.districts.length) {
+
+    const districtLabels = dashboardData.districts.map(
+        item => item.district_name
+    );
+
+    new Chart(districtCanvas, {
+        type: "bar",
+
+        data: {
+            labels: districtLabels,
+
+            datasets: [
+                {
+                    label: "Sleeping spaces reached",
+                    data: dashboardData.districts.map(
+                        item => item.spaces_covered
+                    ),
+                    backgroundColor: "#1f6b59",
+                    stack: "spaces"
+                },
+                {
+                    label: "Sleeping spaces not yet reached",
+                    data: dashboardData.districts.map(
+                        item => item.sleeping_spaces - item.spaces_covered
+                    ),
+                    backgroundColor: "#b5d8ce",
+                    stack: "spaces"
+                },
+                {
+                    label: "Households reached or covered",
+                    data: dashboardData.districts.map(
+                        item => item.households_reached + item.households_covered
+                    ),
+                    backgroundColor: "#b7791f",
+                    stack: "households"
+                },
+                {
+                    label: "Households not yet reached",
+                    data: dashboardData.districts.map(
+                        item => item.households - item.households_reached - item.households_covered
+                    ),
+                    backgroundColor: "#f3dbad",
+                    stack: "households"
+                }
+            ]
+        },
+
+        options: {
+            indexAxis: "y",
+            maintainAspectRatio: false,
+            responsive: true,
+
+            interaction: {
+                mode: "index",
+                intersect: false
+            },
+
+            plugins: {
+                legend: {
+                    position: "top",
+                    align: "end"
+                },
+
+                tooltip: {
+                    callbacks: {
+                        label: context =>
+                            context.dataset.label + ": " +
+                            formatNumber(context.raw)
+                    }
+                }
+            },
+
+            scales: {
+                x: {
+                    stacked: true,
+                    beginAtZero: true,
+                    grid: {
+                        color: "#edf1f4"
+                    },
+                    ticks: {
+                        precision: 0
+                    }
+                },
+
+                y: {
+                    stacked: true,
+                    ticks: {
+                        autoSkip: false
+                    },
+                    grid: {
+                        display: false
+                    }
+                }
+            }
+        }
+    });
+}
+
+// ================================================
+// MALAWI DISTRICT CONTEXT BUBBLE CHART
+// ================================================
+
+const prevalenceCanvas =
+    document.getElementById("prevalenceChart");
+
+if (prevalenceCanvas && dashboardData.scatter.length) {
+
+    const shares = dashboardData.scatter.map(p => p.households_share);
+    const known = shares.filter(share => share !== null);
+    const low = Math.min(...known);
+    const high = Math.max(...known);
+
+    // Red (lowest share) through amber to green (highest share)
+    const stops = [[215, 48, 39], [254, 224, 139], [35, 132, 67]];
+
+    const shades = shares.map(share => {
+        if (share === null) return "rgb(190,196,202)";
+        const t = high > low ? (share - low) / (high - low) : 0;
+        const k = t < 0.5 ? 0 : 1;
+        const u = t * 2 - k;
+        const rgb = stops[k].map(
+            (c, i) => Math.round(c + (stops[k + 1][i] - c) * u)
+        );
+        return "rgb(" + rgb.join(",") + ")";
+    });
+
+    document.getElementById("shadeMin").textContent = Math.round(low) + "%";
+    document.getElementById("shadeMax").textContent = Math.round(high) + "%";
+
+    new Chart(prevalenceCanvas, {
+        type: "bubble",
+
+        data: {
+            datasets: [{
+                label: "Districts",
+
+                data: dashboardData.scatter,
+
+                backgroundColor: shades,
+                borderColor: "#287b68",
+                borderWidth: 1.5
+            }]
+        },
+
+        options: {
+            maintainAspectRatio: false,
+            responsive: true,
+
+            plugins: {
+                legend: {
+                    display: false
+                },
+
+                tooltip: {
+                    callbacks: {
+                        label: context => {
+
+                            const point = context.raw;
+
+                            return [
+                                point.district + " (" + point.region + ")",
+                                "Population density: " +
+                                    formatNumber(point.x) + " people/km²",
+                                "Estimated prevalence: " +
+                                    point.y.toFixed(2) + "%",
+                                "District population: " +
+                                    formatNumber(point.population),
+                                "People reached: " +
+                                    formatNumber(point.people_reached),
+                                "Registered households reached: " +
+                                    (point.households_share === null
+                                        ? "none registered yet"
+                                        : point.households_share + "%")
+                            ];
+                        }
+                    }
+                }
+            },
+
+            scales: {
+                x: {
+                    title: {
+                        display: true,
+                        text: "Population density (people per km²)"
+                    },
+                    beginAtZero: true,
+                    grid: {
+                        color: "#edf1f4"
+                    }
+                },
+
+                y: {
+                    title: {
+                        display: true,
+                        text: "Estimated malaria prevalence (%)"
+                    },
+                    beginAtZero: true,
+                    grid: {
+                        color: "#edf1f4"
+                    }
+                }
+            }
+        }
+    });
+
+} else if (prevalenceCanvas) {
+
+    prevalenceCanvas.parentElement.innerHTML =
+        '<div class="empty-message">' +
+        'No matching district population and prevalence data available.' +
+        '</div>';
+}
+
+// ================================================
+// MONTHLY PROGRAMME ACTIVITY
+// ================================================
+
+const activityCanvas =
+    document.getElementById("activityChart");
+
+if (activityCanvas && dashboardData.activity.labels.length) {
+
+    new Chart(activityCanvas, {
+        type: "line",
+
+        data: {
+            labels: dashboardData.activity.labels,
+
+            datasets: [
+                {
+                    label: "Households registered",
+                    data: dashboardData.activity.registrations,
+                    borderColor: "#318b78",
+                    backgroundColor: "rgba(49, 139, 120, 0.10)",
+                    tension: 0.3,
+                    fill: false
+                },
+                {
+                    label: "Distribution events",
+                    data: dashboardData.activity.distributions,
+                    borderColor: "#e4ad55",
+                    backgroundColor: "rgba(228, 173, 85, 0.10)",
+                    tension: 0.3,
+                    fill: false
+                }
+            ]
+        },
+
+        options: {
+            maintainAspectRatio: false,
+            responsive: true,
+
+            interaction: {
+                mode: "index",
+                intersect: false
+            },
+
+            plugins: {
+                legend: {
+                    position: "top",
+                    align: "end"
+                },
+
+                tooltip: {
+                    callbacks: {
+                        label: context =>
+                            context.dataset.label + ": " +
+                            formatNumber(context.raw),
+
+                        footer: items => {
+
+                        const index = items[0].dataIndex;
+
+                        return "Nets distributed: " +
+                            formatNumber(
+                                dashboardData.activity.nets[index]
+                            );
+                        }
+                    }
+                }
+            },
+
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    ticks: {
+                        precision: 0
+                    },
+                    grid: {
+                        color: "#edf1f4"
+                    }
+                },
+
+                x: {
+                    grid: {
+                        display: false
+                    }
+                }
+            }
+        }
+    });
+
+} else if (activityCanvas) {
+
+    activityCanvas.parentElement.innerHTML =
+        '<div class="empty-message">' +
+        'No dated registration or distribution activity available.' +
+        '</div>';
+}
+
+// ================================================
+// DISTRICT CHART: NUMBERS OR % REACHED
+// ================================================
+
+const districtChart = Chart.getChart("districtChart");
+
+if (districtChart) {
+
+    const rows = dashboardData.districts;
+    const names = [...districtChart.data.labels];
+    const counts = districtChart.data.datasets.map(d => [...d.data]);
+    const countTooltip = districtChart.options.plugins.tooltip;
+
+    // Dataset pairs: 0 and 1 are sleeping spaces, 2 and 3 households
+    const total = (set, i) => {
+        const first = set < 2 ? 0 : 2;
+        return counts[first][i] + counts[first + 1][i];
+    };
+
+    // Lowest share of sleeping spaces reached at the top
+    const share = i => total(0, i) ? counts[0][i] / total(0, i) : 1;
+    const byShare = rows.map((row, i) => i)
+        .sort((a, b) => share(a) - share(b));
+    const bySize = rows.map((row, i) => i);
+
+    const countTitle = countTooltip.callbacks
+        ? { ...countTooltip.callbacks }
+        : {};
+
+    function showDistrictView(percent) {
+        const order = percent ? byShare : bySize;
+
+        districtChart.data.labels = order.map(i => names[i]);
+        districtChart.data.datasets.forEach((dataset, set) => {
+            dataset.data = order.map(i => percent
+                ? (total(set, i) ? counts[set][i] / total(set, i) * 100 : 0)
+                : counts[set][i]);
+        });
+
+        districtChart.options.scales.x.max = percent ? 100 : undefined;
+        districtChart.options.plugins.tooltip.callbacks = percent
+            ? {
+                label: context => {
+                    const set = context.datasetIndex;
+                    const i = order[context.dataIndex];
+                    return context.dataset.label + ": " +
+                        context.raw.toFixed(0) + "% (" +
+                        formatNumber(counts[set][i]) + " of " +
+                        formatNumber(total(set, i)) + ")";
+                }
+            }
+            : countTitle;
+
+        districtChart.update();
+    }
+
+    document.querySelectorAll(".view-toggle button").forEach(button => {
+        button.addEventListener("click", () => {
+            document.querySelectorAll(".view-toggle button").forEach(
+                b => b.classList.toggle("active", b === button)
+            );
+            showDistrictView(button.dataset.view === "percent");
+        });
+    });
+}
+
+// ================================================
+// VILLAGE SEARCH
+// ================================================
+
+const villageSearch =
+    document.getElementById("villageSearch");
+
+if (villageSearch) {
+
+    villageSearch.addEventListener("input", function() {
+
+        const searchTerm = this.value.toLowerCase();
+
+        document.querySelectorAll(
+            "#villageTable tbody tr"
+        ).forEach(row => {
+
+            row.style.display =
+                row.textContent.toLowerCase().includes(searchTerm)
+                    ? ""
+                    : "none";
+        });
+    });
+}
+
+</script>
+
+{% endblock %}

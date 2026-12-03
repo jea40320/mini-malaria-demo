@@ -1,0 +1,682 @@
+
+{% extends "base.html" %}
+
+{% block title %}Household Registration | Demo Charity Data Hub{% endblock %}
+
+{% block content %}
+
+<style>
+    .registration-page {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 0 0 6px;
+    }
+
+
+
+
+    .registration-card {
+        background: #fff;
+        border-radius: 12px;
+        padding: 12px 16px;
+        box-shadow: 0 3px 14px rgba(0,0,0,0.06);
+        border: 1px solid #e2e8f0;
+    }
+
+    .registration-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 14px;
+    }
+
+    .registration-grid + .registration-grid {
+        margin-top: 8px;
+    }
+
+    .registration-field {
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-end;
+        min-width: 0;
+    }
+
+    .registration-field label {
+        display: block;
+        font-size: 14px;
+        font-weight: 600;
+        margin-bottom: 3px;
+        color: #334155;
+    }
+
+    .registration-field input,
+    .registration-field select {
+        display: block;
+        width: 100%;
+        box-sizing: border-box;
+        min-height: 36px;
+        padding: 5px 10px;
+        border: 1px solid #cbd5e1;
+        border-radius: 7px;
+        background: #fff;
+        font-size: 15px;
+        color: #1e293b;
+    }
+
+    .registration-field input:focus,
+    .registration-field select:focus {
+        outline: 3px solid rgba(37, 99, 235, 0.15);
+        border-color: #2563eb;
+    }
+
+    .registration-field input[readonly] {
+        background: #f1f5f9;
+        color: #475569;
+    }
+
+    .registration-field select:disabled {
+        background: #f1f5f9;
+        color: #64748b;
+        cursor: not-allowed;
+    }
+
+    .registration-field small {
+        display: block;
+        margin-top: 5px;
+        font-size: 12px;
+        color: #64748b;
+    }
+
+    .registration-section {
+        margin-bottom: 8px;
+        padding: 8px 14px 10px;
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 9px;
+    }
+
+    .registration-section h2 {
+        font-size: 16px;
+        margin: 0 0 6px;
+        color: #1e293b;
+    }
+
+    .gps-button {
+        display: block;
+        width: 100%;
+        min-height: 36px;
+        padding: 5px 15px;
+        border: 1px solid #2563eb;
+        border-radius: 7px;
+        background: #eff6ff;
+        color: #1d4ed8;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+    }
+
+    .gps-button:hover {
+        background: #dbeafe;
+    }
+
+    .gps-button:disabled {
+        opacity: 0.6;
+        cursor: wait;
+    }
+
+    .gps-status {
+        margin: 0;
+        align-self: end;
+        padding-bottom: 9px;
+        font-size: 13px;
+        color: #475569;
+        min-height: 18px;
+    }
+
+    .gps-status.success {
+        color: #166534;
+    }
+
+    .gps-status.error {
+        color: #b91c1c;
+    }
+
+    .registration-meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px 24px;
+        margin: 0;
+        padding: 9px 14px;
+        background: #f1f5f9;
+        border-radius: 8px;
+        color: #475569;
+        font-size: 13px;
+    }
+
+    .registration-meta span {
+        flex: 0 0 auto;
+    }
+
+    .registration-footer {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: stretch;
+        gap: 10px;
+    }
+
+    .registration-footer .registration-meta {
+        flex: 1 1 520px;
+        display: flex;
+        align-items: center;
+    }
+
+    .registration-submit {
+        flex: 1 0 240px;
+        min-height: 42px;
+        padding: 8px 20px;
+        border: none;
+        border-radius: 8px;
+        background: #2563eb;
+        color: white;
+        font-size: 16px;
+        font-weight: 600;
+        cursor: pointer;
+    }
+
+    .registration-submit:hover {
+        background: #1d4ed8;
+    }
+
+    .registration-error {
+        padding: 12px 16px;
+        margin-bottom: 8px;
+        border: 1px solid #fecaca;
+        border-radius: 8px;
+        background: #fef2f2;
+        color: #991b1b;
+        font-size: 14px;
+    }
+
+    .registration-error ul {
+        margin-bottom: 0;
+    }
+
+    /* Less space around the footer on this page so it all fits */
+    @media (min-width: 701px) {
+        .main-content {
+            margin-bottom: 8px;
+        }
+
+        .site-footer {
+            padding: 6px;
+        }
+    }
+
+    /* Touch screens (tablets) keep finger-sized controls */
+    @media (pointer: coarse) {
+        .registration-field input,
+        .registration-field select,
+        .gps-button {
+            min-height: 44px;
+        }
+    }
+
+    @media (max-width: 700px) {
+        .registration-page {
+            padding: 0 0 12px;
+        }
+
+        .registration-card {
+            padding: 14px;
+        }
+
+        .registration-grid {
+            grid-template-columns: 1fr;
+            gap: 10px;
+        }
+
+        .registration-grid + .registration-grid {
+            margin-top: 10px;
+        }
+
+        .registration-field input,
+        .registration-field select,
+        .gps-button {
+            min-height: 44px;
+        }
+
+        .gps-status {
+            padding-bottom: 0;
+        }
+
+        .registration-section {
+            padding: 13px;
+            margin-bottom: 14px;
+        }
+
+        .registration-meta {
+            flex-direction: column;
+            gap: 7px;
+        }
+
+        .registration-footer {
+            flex-direction: column;
+        }
+
+        .registration-footer .registration-meta {
+            flex: 0 0 auto;
+            align-items: flex-start;
+        }
+
+        .registration-submit {
+            flex: 0 0 auto;
+            min-height: 48px;
+        }
+    }
+</style>
+
+<div class="registration-page">
+
+    <div class="registration-heading">
+        <h1>Household Registration</h1>
+        <p>Malaria Net Distribution Programme | Demo Charity</p>
+    </div>
+
+    <div class="registration-card">
+
+        {% if errors %}
+            <div class="registration-error">
+                <strong>Please check the following:</strong>
+                <ul>
+                    {% for error in errors %}
+                        <li>{{ error }}</li>
+                    {% endfor %}
+                </ul>
+            </div>
+        {% endif %}
+
+        {% set selected_district = form_data.get('district_id', '') %}
+
+        <form method="POST"
+              action="{{ url_for('register') }}"
+              id="registration-form">
+
+            <!-- HOUSEHOLD LOCATION AND VISIT DATE -->
+            <section class="registration-section">
+                <h2>Location & Visit Details</h2>
+
+                <div class="registration-grid">
+
+                    <div class="registration-field">
+                        <label for="district">District</label>
+                        <select id="district"
+                                name="district_id"
+                                required>
+                            <option value="">Select district</option>
+
+                            {% for district in districts %}
+                                <option
+                                    value="{{ district['district_id'] }}"
+                                    {% if selected_district == (district['district_id'] | string) %}
+                                        selected
+                                    {% endif %}
+                                >
+                                    {{ district['district_name'] }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="registration-field">
+                        <label for="village">Village</label>
+                        <select id="village"
+                                name="village_id"
+                                required
+                                disabled>
+                            <option value="">Select a district first</option>
+                        </select>
+                    </div>
+
+                    <div class="registration-field">
+                        <label for="visit_date">Date of visit</label>
+                        <input type="date"
+                               id="visit_date"
+                               name="visit_date"
+                               required
+                               value="{{ form_data.get('visit_date', today) }}">
+                    </div>
+
+                </div>
+
+                <div class="registration-grid">
+
+                    <div class="registration-field">
+                        <label for="household_head_name">
+                            Head of household
+                        </label>
+                        <input type="text"
+                               id="household_head_name"
+                               name="household_head_name"
+                               maxlength="150"
+                               value="{{ form_data.get('household_head_name', '') }}">
+                    </div>
+
+                    <div class="registration-field">
+                        <label>Household GPS location</label>
+                        <button type="button"
+                                id="capture-gps"
+                                class="gps-button">
+                            Capture GPS location
+                        </button>
+                    </div>
+
+                    <p id="gps-status"
+                       class="gps-status"
+                       aria-live="polite">
+                        No location captured yet.
+                    </p>
+
+                </div>
+
+                <div class="registration-grid">
+
+                    <div class="registration-field">
+                        <label for="latitude">Latitude</label>
+                        <input type="number"
+                               id="latitude"
+                               name="latitude"
+                               step="any"
+                               readonly
+                               value="{{ form_data.get('latitude', '') }}">
+                    </div>
+
+                    <div class="registration-field">
+                        <label for="longitude">Longitude</label>
+                        <input type="number"
+                               id="longitude"
+                               name="longitude"
+                               step="any"
+                               readonly
+                               value="{{ form_data.get('longitude', '') }}">
+                    </div>
+
+                    <div class="registration-field">
+                        <label for="location_accuracy">GPS accuracy (metres)</label>
+                        <input type="number"
+                               id="location_accuracy"
+                               name="location_accuracy"
+                               step="any"
+                               readonly
+                               value="{{ form_data.get('location_accuracy', '') }}">
+                    </div>
+
+                </div>
+            </section>
+
+            <!-- HOUSEHOLD DETAILS -->
+            <section class="registration-section">
+                <h2>Household Details</h2>
+
+                <div class="registration-grid">
+
+                    <div class="registration-field">
+                        <label for="household_members">
+                            Number of household members
+                        </label>
+                        <input type="number"
+                               id="household_members"
+                               name="household_members"
+                               min="1"
+                               step="1"
+                               inputmode="numeric"
+                               required
+                               value="{{ form_data.get('household_members', '') }}">
+                    </div>
+
+                    <div class="registration-field">
+                        <label for="sleeping_spaces">
+                            Number of sleeping spaces
+                        </label>
+                        <input type="number"
+                               id="sleeping_spaces"
+                               name="sleeping_spaces"
+                               min="1"
+                               step="1"
+                               inputmode="numeric"
+                               required
+                               value="{{ form_data.get('sleeping_spaces', '') }}">
+                    </div>
+
+                    <div class="registration-field">
+                        <label for="existing_nets">
+                            Number of existing usable nets
+                        </label>
+                        <input type="number"
+                               id="existing_nets"
+                               name="existing_nets"
+                               min="0"
+                               step="1"
+                               inputmode="numeric"
+                               required
+                               value="{{ form_data.get('existing_nets', '0') }}">
+                    </div>
+
+                </div>
+            </section>
+
+            <!-- REGISTRATION INFORMATION -->
+            <div class="registration-footer">
+            <div class="registration-meta">
+                <span><strong>Household reference:</strong> Assigned when saved</span>
+                <span><strong>Fieldworker:</strong> FW-001</span>
+                <span><strong>Country:</strong> Malawi</span>
+            </div>
+
+            <button type="submit" class="registration-submit">
+                Submit Registration
+            </button>
+            </div>
+
+        </form>
+    </div>
+</div>
+
+<script>
+    const districtSelect = document.getElementById("district");
+    const villageSelect = document.getElementById("village");
+
+    const savedDistrict =
+        {{ form_data.get('district_id', '') | tojson }};
+
+    const savedVillage =
+        {{ form_data.get('village_id', '') | tojson }};
+
+    async function loadVillages(districtId, selectedVillage = "") {
+
+        villageSelect.innerHTML =
+            '<option value="">Loading villages...</option>';
+
+        villageSelect.disabled = true;
+
+        if (!districtId) {
+            villageSelect.innerHTML =
+                '<option value="">Select a district first</option>';
+            return;
+        }
+
+        try {
+            const response = await fetch(
+                `/villages/${encodeURIComponent(districtId)}`
+            );
+
+            if (!response.ok) {
+                throw new Error("Could not retrieve villages.");
+            }
+
+            const villages = await response.json();
+
+            villageSelect.innerHTML =
+                '<option value="">Select village</option>';
+
+            villages.forEach(function(village) {
+
+                const option = document.createElement("option");
+
+                option.value = village.village_id;
+                option.textContent = village.village_name;
+
+                if (
+                    String(village.village_id) ===
+                    String(selectedVillage)
+                ) {
+                    option.selected = true;
+                }
+
+                villageSelect.appendChild(option);
+            });
+
+            if (villages.length === 0) {
+                villageSelect.innerHTML =
+                    '<option value="">No villages available</option>';
+                return;
+            }
+
+            villageSelect.disabled = false;
+
+        } catch (error) {
+
+            villageSelect.innerHTML =
+                '<option value="">Unable to load villages</option>';
+
+            console.error(error);
+        }
+    }
+
+    districtSelect.addEventListener("change", function() {
+        loadVillages(this.value);
+    });
+
+    if (savedDistrict) {
+        loadVillages(savedDistrict, savedVillage);
+    }
+
+
+    // GPS CAPTURE
+
+    const captureGpsButton = document.getElementById("capture-gps");
+    const gpsStatus = document.getElementById("gps-status");
+
+    const latitudeInput = document.getElementById("latitude");
+    const longitudeInput = document.getElementById("longitude");
+    const accuracyInput = document.getElementById("location_accuracy");
+
+    const headNameInput =
+        document.getElementById("household_head_name");
+
+    const registrationForm =
+        document.getElementById("registration-form");
+
+
+    captureGpsButton.addEventListener("click", function() {
+
+        if (!navigator.geolocation) {
+            gpsStatus.textContent =
+                "GPS location is not supported by this browser. Please enter the household head's name.";
+            gpsStatus.className = "gps-status error";
+            return;
+        }
+
+        captureGpsButton.disabled = true;
+        captureGpsButton.textContent = "Capturing location...";
+
+        gpsStatus.textContent =
+            "Waiting for your device to determine its location...";
+        gpsStatus.className = "gps-status";
+
+        navigator.geolocation.getCurrentPosition(
+
+            function(position) {
+
+                const coords = position.coords;
+
+                latitudeInput.value = coords.latitude.toFixed(7);
+                longitudeInput.value = coords.longitude.toFixed(7);
+                accuracyInput.value = coords.accuracy.toFixed(1);
+
+                gpsStatus.textContent =
+                    `Location captured. Accuracy: approximately ${Math.round(coords.accuracy)} metres.`;
+
+                gpsStatus.className = "gps-status success";
+
+                captureGpsButton.disabled = false;
+                captureGpsButton.textContent = "Capture GPS location";
+
+            },
+
+            function(error) {
+
+                let message = "Unable to capture GPS location.";
+
+                if (error.code === error.PERMISSION_DENIED) {
+                    message =
+                        "Location permission was denied. Please allow location access or enter the household head's name.";
+                } else if (error.code === error.POSITION_UNAVAILABLE) {
+                    message =
+                        "Your device could not determine its location. Please try again or enter the household head's name.";
+                } else if (error.code === error.TIMEOUT) {
+                    message =
+                        "The location request timed out. Please try again or enter the household head's name.";
+                }
+
+                gpsStatus.textContent = message;
+                gpsStatus.className = "gps-status error";
+
+                captureGpsButton.disabled = false;
+                captureGpsButton.textContent = "Try GPS again";
+
+            },
+
+            {
+                enableHighAccuracy: true,
+                timeout: 20000,
+                maximumAge: 0
+            }
+        );
+    });
+
+
+    // REQUIRE GPS OR A HOUSEHOLD HEAD NAME
+
+    registrationForm.addEventListener("submit", function(event) {
+
+        const hasLatitude = latitudeInput.value.trim() !== "";
+        const hasLongitude = longitudeInput.value.trim() !== "";
+        const hasGps = hasLatitude && hasLongitude;
+
+        const hasHeadName = headNameInput.value.trim() !== "";
+
+        headNameInput.setCustomValidity("");
+
+        if (!hasGps && !hasHeadName) {
+
+            event.preventDefault();
+
+            headNameInput.setCustomValidity(
+                "Please capture the household GPS location or enter the head of household's name."
+            );
+
+            headNameInput.reportValidity();
+
+            gpsStatus.textContent =
+                "A GPS location or household head's name is needed before registration.";
+            gpsStatus.className = "gps-status error";
+
+        }
+    });
+
+    headNameInput.addEventListener("input", function() {
+        this.setCustomValidity("");
+    });
+
+</script>
+
+{% endblock %}
